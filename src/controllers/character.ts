@@ -256,6 +256,13 @@ export class character {
           console.log(`Nenhum alvo encontrado na posição ${idx}.`);
         }
       }
+
+      if (used) {
+        action.afterUse();
+        for (const passive of this.passives) {
+          passive.onSkillUsed(action, actionIndex + 1);
+        }
+      }
     } else {
       console.log("Nenhuma habilidade configurada neste slot.");
     }
