@@ -20,7 +20,7 @@ export abstract class Skill implements action {
     activate: number = 1,
     usePositions: number[] = [1, 2, 3, 4],
     targetPositions: number[] = [1, 2, 3, 4],
-    targetType: string = TargetType.POSITIONS // Corrigido: usando TargetType com T maiúsculo
+    targetType: string = TargetType.POSITIONS
   ) {
     this.name = name;
     this.coins = coins;
