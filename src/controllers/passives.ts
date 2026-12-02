@@ -8,6 +8,10 @@ export abstract class Passive {
     this.name = name;
   }
 
+  // Início de cada rodada, para todos os personagens
+  onRoundStart(): void {}
+
+  // Início do turno do próprio personagem
   onTurnStart(): void {}
 
   beforeHit(target: character, baseDamage: number): number {
@@ -21,6 +25,12 @@ export abstract class Passive {
   }
 
   afterTakeDamage(damageTaken: number, attacker?: character): void {}
+
+  tryDodge(attacker: character): boolean {
+    return false;
+  }
+
+  onSkillUsed(skill: action, slot: number): void {}
 }
 
 export abstract class Effect extends Passive {
