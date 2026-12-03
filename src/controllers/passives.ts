@@ -10,12 +10,6 @@ export abstract class Passive {
     this.name = name;
   }
 
-  // No momento que receber
-  public onAdd(): void {}
-
-  // No momento que perder
-  public onRemove(): void {}
-
   // Início de cada rodada, para todos os personagens
   onRoundStart(): void {}
 
@@ -72,7 +66,6 @@ export abstract class Effect extends Passive {
   public modPotency(amount: number): void {
     this.potency += amount;
     if (this.potency <= 0) {
-      this.onRemove();
       this.user.removeEffect(this.name);
     }
   }
@@ -80,7 +73,6 @@ export abstract class Effect extends Passive {
   public modCount(amount: number): void {
     this.count += amount;
     if (this.count <= 0) {
-      this.onRemove();
       this.user.removeEffect(this.name);
     }
   }
