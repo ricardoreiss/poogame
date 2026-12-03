@@ -55,8 +55,8 @@ import { character } from "./character"
     }
 
     public removeDeadChar(): void {
-        this.team1 = this.team1.filter(char => char !== null && char.isAlive())
-        this.team2 = this.team2.filter(char => char !== null && char.isAlive())
+        this.team1 = this.team1.map(char => (char && char.isAlive()) ? char : null);
+        this.team2 = this.team2.map(char => (char && char.isAlive()) ? char : null);
         this.updatePositions(this.team1)
         this.updatePositions(this.team2)
     }
@@ -97,13 +97,16 @@ import { character } from "./character"
     }
     
     public newRound(): void {
-        this.rounds++
-        this.currentTurn = 0
-        this.removeDeadChar()
-        this.organizeOrder()
-        for (const character of this.turnOrder) {
-            character.startTurn()
+        this.rounds++;
+        this.currentTurn = 0;
+        this.removeDeadChar();
+
+        for (const char of [...this.getTeam1(), ...this.getTeam2()]) {
+            char.startRound();
         }
+
+        this.organizeOrder();
+        this.getCurrentCharacter()?.startTurn();
     }
 
     public getCurrentCharacter(): character | undefined {
@@ -120,6 +123,8 @@ import { character } from "./character"
 
         if (this.currentTurn >= this.turnOrder.length) {
             this.newRound()
+        } else {
+            this.getCurrentCharacter()?.startTurn();
         }
 
         return this.getCurrentCharacter()
@@ -140,20 +145,14 @@ import { character } from "./character"
     }
 
     public getEnemies(char: character): character[] {
-        if (this.team1.includes(char)) {
-            return this.getTeam2()
-        }
-        else {
-            return this.getTeam1()
-        }
+        if (char.getTeam() === 1) return this.getTeam2();
+        if (char.getTeam() === 2) return this.getTeam1();
+        return [];
     }
 
     public getAllies(char: character): character[] {
-        if (this.team1.includes(char)) {
-            return this.getTeam1()
-        }
-        else {
-            return this.getTeam2()
-        }
+        if (char.getTeam() === 1) return this.getTeam1();
+        if (char.getTeam() === 2) return this.getTeam2();
+        return [];
     }
 }
