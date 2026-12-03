@@ -22,8 +22,8 @@ export class character {
   private bonusDefenseMult: number = 0;
 
   private speed: number;
-  private actions: action[];
-  private passives: Passive[];
+  protected actions: action[];
+  protected passives: Passive[];
 
   constructor(
     name: string,
