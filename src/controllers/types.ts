@@ -21,4 +21,5 @@ export interface action {
   activate: number;
   Execute(): void;
   Special(): void;
+  afterUse(): void;
 }
