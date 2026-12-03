@@ -1,4 +1,5 @@
 import type { character } from './character'
+import type { action } from './types'
 
 export abstract class Passive {
   public name: string;
