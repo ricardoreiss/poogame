@@ -180,6 +180,15 @@ export class character {
     );
   }
 
+  public getEffectInfo(name: string): { potency: number; count: number } | undefined {
+    for (const passive of this.passives) {
+      if (passive instanceof Effect && passive.name === name) {
+        return { potency: passive.getPotency(), count: passive.getCount() };
+      }
+    }
+    return undefined;
+  }
+
   public tryDodge(): boolean {
     return false;
   }
