@@ -10,6 +10,12 @@ export abstract class Passive {
     this.name = name;
   }
 
+  // No momento que receber
+  public onAdd(): void {}
+
+  // No momento que perder
+  public onRemove(): void {}
+
   // Início de cada rodada, para todos os personagens
   onRoundStart(): void {}
 
