@@ -13,6 +13,7 @@ import { character } from "./character"
         if (avaliable !== -1) {
             this.team1[avaliable] = character
             character.position = avaliable + 1
+            character.setTeam(1)
         }
         else {
             console.log("Time cheio")
@@ -23,6 +24,7 @@ import { character } from "./character"
         const removeChar = this.team1.indexOf(characterR)
         if (removeChar !== -1) {
             this.team1[removeChar] = null
+            characterR.setTeam(0)
         } 
         else {
             console.log("Personagem não encontrado")
@@ -34,6 +36,7 @@ import { character } from "./character"
         if (avaliable !== -1) {
             this.team2[avaliable] = character
             character.position = avaliable + 1
+            character.setTeam(2)
         }
         else {
             console.log("Time cheio")
@@ -44,6 +47,7 @@ import { character } from "./character"
         const removeChar = this.team2.indexOf(characterR)
         if (removeChar !== -1) {
             this.team2[removeChar] = null
+            characterR.setTeam(0)
         }
         else {
             console.log("Personagem não encontrado")
