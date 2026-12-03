@@ -37,6 +37,8 @@ export abstract class Skill implements action {
     this.Execute();
   }
 
+  afterUse(): void {}
+
   protected canUse(enemies: character[] = []): boolean {
     if (!this.user || !this.target) return false;
     if (!this.user.isAlive() || !this.target.isAlive()) return false;
