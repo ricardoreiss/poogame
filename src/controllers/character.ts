@@ -138,6 +138,10 @@ export class character {
     return this.defensePwr;
   }
 
+  public getBaseSpeed(): number {
+    return this.baseSpeed;
+  }
+
   public getSpeed(): number {
     return this.speed;
   }
