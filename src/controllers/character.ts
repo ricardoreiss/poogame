@@ -5,6 +5,7 @@ export class character {
   public name: string;
   public id: number;
   public position: number;
+  private team: number = 0;
 
   private hpCurrent: number;
   private hpMax: number;
@@ -142,6 +143,14 @@ export class character {
 
   public getPosition(): number {
     return this.position;    
+  }
+
+  public getTeam(): number {
+    return this.team;
+  }
+
+  public setTeam(team: number): void {
+    this.team = team;
   }
   
   // ------------------------------------
