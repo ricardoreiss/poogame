@@ -68,7 +68,7 @@ import { character } from "./character"
         this.turnOrder.sort((a, b) => b.getSpeed() - a.getSpeed())
     }
   
-    public ChangeOrder(char: character, team: (character | null)[], direction: number) void {
+    public ChangeOrder(char: character, team: (character | null)[], direction: number): void {
         const position = char.getPosition();
         if(direction === 0) {
             if(position != 0) {      // Se ele estiver na borda, n é para ele trocar(também é bom checar se atrás não é null)
