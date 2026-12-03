@@ -308,7 +308,7 @@ export class character {
 
       if (used) {
         action.afterUse();
-        for (const passive of this.passives) {
+        for (const passive of [...this.passives]) {
           if (!this.passives.includes(passive)) continue;
           passive.onSkillUsed(action, actionIndex + 1);
         }
