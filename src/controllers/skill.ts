@@ -3,6 +3,7 @@ import { action, attackResult, TargetType } from "./types"
 
 export abstract class Skill implements action {
   public name: string;
+  public description: string = "";
   public user!: character;
   public target!: character;
   public coins: number;
