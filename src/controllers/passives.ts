@@ -16,23 +16,23 @@ export abstract class Passive {
   // Início do turno do próprio personagem
   onTurnStart(): void {}
 
-  beforeHit(target: character, baseDamage: number): number {
+  beforeHit(_target: character, baseDamage: number): number {
     return baseDamage;
   }
 
-  afterHit(target: character, damageInflicted: number): void {}
+  afterHit(_target: character, _damageInflicted: number): void {}
 
-  onTakeDamage(damage: number, attacker?: character): number {
+  onTakeDamage(damage: number, _attacker?: character): number {
     return damage;
   }
 
-  afterTakeDamage(damageTaken: number, attacker?: character): void {}
+  afterTakeDamage(_damageTaken: number, _attacker?: character): void {}
 
-  tryDodge(attacker: character): boolean {
+  tryDodge(_attacker: character): boolean {
     return false;
   }
 
-  onSkillUsed(skill: action, slot: number): void {}
+  onSkillUsed(_skill: action, _slot: number): void {}
 }
 
 export abstract class Effect extends Passive {

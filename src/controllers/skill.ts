@@ -1,5 +1,5 @@
 import type { character } from './character'
-import { action, attackResult, TargetType } from "./types"
+import { attackResult, TargetType, type action } from "./types"
 
 export abstract class Skill implements action {
   public name: string;
