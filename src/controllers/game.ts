@@ -69,28 +69,27 @@ import { character } from "./character"
     }
   
     public ChangeOrder(char: character, team: (character | null)[], direction: number): void {
-        const position = char.getPosition();
-        if(direction === 0) {
-            if(position != 0) {      // Se ele estiver na borda, n é para ele trocar(também é bom checar se atrás não é null)
-               const position2 = position - 1;
-               const character = team[position2];
-               team[position2] = char;
-               team[position] = character;
-            } else {
-               console.log("não há personagem atrás");
-            } 
-        } else if (direction === 0) {
-            if(position != 3) {      // Se ele estiver na borda, n é para ele trocar(também é bom checar se a frente não é null)
-               const position2 = position + 1;
-               const character = team[position2];
-               team[position2] = char;
-               team[position] = character;
-            } else {
-               console.log("não há personagem na frente");
-            } 
+        const index = char.getPosition() - 1
+
+        let newIndex: number
+        if (direction === 0) {
+            newIndex = index - 1
+        } else if (direction === 1) {
+            newIndex = index + 1
         } else {
-            console.log("Inválido");
+            console.log("Inválido")
+            return
         }
+
+        if (newIndex < 0 || newIndex >= team.length) {
+            console.log("Não da para trocar")
+            return
+        }
+
+        const other = team[newIndex]
+        team[newIndex] = char
+        team[index] = other
+        this.updatePositions(team)
     }
     
     public newRound(): void {
