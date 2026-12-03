@@ -22,7 +22,9 @@ export class character {
   private bonusDefenseSum: number = 0;
   private bonusDefenseMult: number = 0;
 
+  private baseSpeed: number;
   private speed: number;
+  private bonusSpeedSum: number = 0;
   protected actions: action[];
   protected passives: Passive[];
 
@@ -48,6 +50,7 @@ export class character {
     this.attackPwr = attackPwr;
     this.defensePwr = defensePwr;
 
+    this.baseSpeed = speed;
     this.speed = speed;
     this.actions = actions;
     this.passives = [];
@@ -58,7 +61,7 @@ export class character {
   }
 
   // ------------------------------------------------------
-// 1. CÁLCULO DE ATTACKPWR E DEFENSEPWR
+// 1. CÁLCULO DE ATTACKPWR, DEFENSEPWR E SPEED
   // ------------------------------------------------------
 
   private recalculateAttributes(): void {
@@ -72,6 +75,11 @@ export class character {
     this.defensePwr = Math.max(
       0,
       Math.floor((this.baseDefensePwr + this.bonusDefenseSum) * multDef)
+    );
+    
+    this.speed = Math.max(
+      0,
+      Math.floor(this.baseSpeed + this.bonusSpeedSum)
     );
   }
 
@@ -102,6 +110,11 @@ export class character {
 
   public removeDefenseMult(multiplier: number): void {
     this.bonusDefenseMult -= multiplier - 1;
+    this.recalculateAttributes();
+  }
+
+  public addSpeedSum(value: number): void {
+    this.bonusSpeedSum += value;
     this.recalculateAttributes();
   }
 
@@ -164,9 +177,17 @@ export class character {
 
   public startTurn(): void {
     if (!this.isAlive()) return;
-    // Copia o array para evitar bugs caso um efeito se remova durante o turno
     for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
       passive.onTurnStart();
+    }
+  }
+
+  public startRound(): void {
+    if (!this.isAlive()) return;
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      passive.onRoundStart();
     }
   }
 
@@ -184,9 +205,13 @@ export class character {
   }
 
   public removeEffect(name: string): void {
-    this.passives = this.passives.filter(
-      (p) => !(p instanceof Effect && p.name === name)
-    );
+    for (let i = this.passives.length - 1; i >= 0; i--) {
+      const passive = this.passives[i];
+      if (passive instanceof Effect && passive.name === name) {
+        passive.onRemove();
+        this.passives.splice(i, 1);
+      }
+    }
   }
 
   public getEffectInfo(name: string): { potency: number; count: number } | undefined {
@@ -204,7 +229,8 @@ export class character {
 
   public executeBeforeHit(target: character, baseDamage: number): number {
     let modifiedDamage = baseDamage;
-    for (const passive of this.passives) {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
       modifiedDamage = passive.beforeHit(target, modifiedDamage);
     }
     return modifiedDamage;
@@ -213,7 +239,8 @@ export class character {
   public executeAfterHit(target: character, damageInflicted: number): void {
     if (!target.isAlive()) return;
 
-    for (const passive of this.passives) {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
       passive.afterHit(target, damageInflicted);
     }
   }
@@ -227,7 +254,8 @@ export class character {
     if (!this.isAlive()) return;
 
     let finalDamage = damage;
-    for (const passive of this.passives) {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
       finalDamage = passive.onTakeDamage(finalDamage, attacker);
     }
 
@@ -238,7 +266,8 @@ export class character {
     );
 
     if (this.isAlive()) {
-      for (const passive of this.passives) {
+      for (const passive of [...this.passives]) {
+        if (!this.passives.includes(passive)) continue;
         passive.afterTakeDamage(finalDamage, attacker);
       }
     }
@@ -280,6 +309,7 @@ export class character {
       if (used) {
         action.afterUse();
         for (const passive of this.passives) {
+          if (!this.passives.includes(passive)) continue;
           passive.onSkillUsed(action, actionIndex + 1);
         }
       }
