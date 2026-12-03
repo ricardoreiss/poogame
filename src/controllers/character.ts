@@ -239,6 +239,7 @@ export class character {
 
     if (action) {
       action.user = this;
+      let used = false;
 
       for (const idx of targetIndices) {
         const target = team[idx];
@@ -252,6 +253,7 @@ export class character {
           } else {
             action.Execute();
           }
+          used = true;
         } else {
           console.log(`Nenhum alvo encontrado na posição ${idx}.`);
         }
