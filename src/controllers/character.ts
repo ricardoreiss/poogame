@@ -1,88 +1,355 @@
-interface action {
-    name: string;
-    user: character;
-    target: character;
-    coins: number;
-    chance: number;
-    activate: number;
-    Execute(): void;
-    Special(): void;
-}
+import type { action } from "./types";
+import { Passive, Effect } from "./passives"
 
-class character{
-    public name: string;
-    public id: number;
-    private hpCurrent: number;
-    private hpMax: number;
-    private attackPwr: number;
-    private defensePwr: number;
-    private speed: number;
-    private actions: action[];
+export class character {
+  public name: string;
+  public id: number;
+  public position: number;
+  private team: number = 0;
+
+  private hpCurrent: number;
+  private hpMax: number;
+
+  private baseAttackPwr: number;
+  private baseDefensePwr: number;
+
+  private attackPwr: number;
+  private defensePwr: number;
+
+  private bonusAttackSum: number = 0;
+  private bonusAttackMult: number = 0;
+
+  private bonusDefenseSum: number = 0;
+  private bonusDefenseMult: number = 0;
+
+  private baseSpeed: number;
+  private speed: number;
+  private bonusSpeedSum: number = 0;
+  protected actions: action[];
+  protected passives: Passive[];
 
   constructor(
+    name: string,
+    id: number,
+    position: number,
     hpMax: number,
     attackPwr: number,
     defensePwr: number,
     speed: number,
-    actions: action[] = []
+    actions: action[] = [],
+    passives: Passive[] = []
   ) {
+    this.name = name;
+    this.id = id;
+    this.position = position;
     this.hpMax = hpMax;
     this.hpCurrent = hpMax;
+
+    this.baseAttackPwr = attackPwr;
+    this.baseDefensePwr = defensePwr;
     this.attackPwr = attackPwr;
     this.defensePwr = defensePwr;
+
+    this.baseSpeed = speed;
     this.speed = speed;
     this.actions = actions;
+    this.passives = [];
+
+    for (const passive of passives) {
+      this.addPassive(passive);
+    }
   }
 
-  private executeByIndex(target: character, index: number) {
-    const action = this.actions[index]
+  // ------------------------------------------------------
+// 1. CÁLCULO DE ATTACKPWR, DEFENSEPWR E SPEED
+  // ------------------------------------------------------
 
-    if(action) {
-        action.user = this
-        action.target = target
-        const coins = coinRoll(action.coins, action.chance)
-        if(coins >= action.activate) {
-            action.Special()
+  private recalculateAttributes(): void {
+    const multAtk = Math.max(0, 1 + this.bonusAttackMult);
+    this.attackPwr = Math.max(
+      0,
+      Math.floor((this.baseAttackPwr + this.bonusAttackSum) * multAtk)
+    );
+
+    const multDef = Math.max(0, 1 + this.bonusDefenseMult);
+    this.defensePwr = Math.max(
+      0,
+      Math.floor((this.baseDefensePwr + this.bonusDefenseSum) * multDef)
+    );
+    
+    this.speed = Math.max(
+      0,
+      Math.floor(this.baseSpeed + this.bonusSpeedSum)
+    );
+  }
+
+  public addAttackSum(value: number): void {
+    this.bonusAttackSum += value;
+    this.recalculateAttributes();
+  }
+
+  public addAttackMult(multiplier: number): void {
+    this.bonusAttackMult += multiplier - 1;
+    this.recalculateAttributes();
+  }
+
+  public removeAttackMult(multiplier: number): void {
+    this.bonusAttackMult -= multiplier - 1;
+    this.recalculateAttributes();
+  }
+
+  public addDefenseSum(value: number): void {
+    this.bonusDefenseSum += value;
+    this.recalculateAttributes();
+  }
+
+  public addDefenseMult(multiplier: number): void {
+    this.bonusDefenseMult += multiplier - 1;
+    this.recalculateAttributes();
+  }
+
+  public removeDefenseMult(multiplier: number): void {
+    this.bonusDefenseMult -= multiplier - 1;
+    this.recalculateAttributes();
+  }
+
+  public addSpeedSum(value: number): void {
+    this.bonusSpeedSum += value;
+    this.recalculateAttributes();
+  }
+
+  // ------------------
+  // 2. BUSCA DE VALORES
+  // ------------------
+
+  public getBaseAttackPwr(): number {
+    return this.baseAttackPwr;
+  }
+
+  public getAttackPwr(): number {
+    return this.attackPwr;
+  }
+
+  public getBaseDefensePwr(): number {
+    return this.baseDefensePwr;
+  }
+
+  public getDefensePwr(): number {
+    return this.defensePwr;
+  }
+
+  public getBaseSpeed(): number {
+    return this.baseSpeed;
+  }
+
+  public getSpeed(): number {
+    return this.speed;
+  }
+
+  public getHpCurrent(): number {
+    return this.hpCurrent;
+  }
+
+  public getHpMax(): number {
+    return this.hpMax;
+  }
+
+  public isAlive(): boolean {
+    return this.hpCurrent > 0;
+  }
+
+  public getPosition(): number {
+    return this.position;    
+  }
+
+  public getTeam(): number {
+    return this.team;
+  }
+
+  public setTeam(team: number): void {
+    this.team = team;
+  }
+  
+  // ------------------------------------
+  // 3. PASSIVAS, VIDA, ESQUIVA E DANO
+  // ------------------------------------
+
+  public addPassive(passive: Passive): void {
+    passive.user = this;
+    this.passives.push(passive);
+  }
+
+  public startTurn(): void {
+    if (!this.isAlive()) return;
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      passive.onTurnStart();
+    }
+  }
+
+  public startRound(): void {
+    if (!this.isAlive()) return;
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      passive.onRoundStart();
+    }
+  }
+
+  public applyEffect(newEffect: Effect): void {
+    const existing = this.passives.find(
+      (p) => p instanceof Effect && p.name === newEffect.name
+    ) as Effect | undefined;
+
+    if (existing) {
+      existing.stack(newEffect);
+    } else {
+      this.addPassive(newEffect);
+      newEffect.onApply();
+    }
+  }
+
+  public removeEffect(name: string): void {
+    for (let i = this.passives.length - 1; i >= 0; i--) {
+      const passive = this.passives[i];
+      if (passive instanceof Effect && passive.name === name) {
+        passive.onRemove();
+        this.passives.splice(i, 1);
+      }
+    }
+  }
+
+  public getEffectInfo(name: string): { potency: number; count: number } | undefined {
+    for (const passive of this.passives) {
+      if (passive instanceof Effect && passive.name === name) {
+        return { potency: passive.getPotency(), count: passive.getCount() };
+      }
+    }
+    return undefined;
+  }
+
+  public tryDodge(): boolean {
+    return false;
+  }
+
+  public executeBeforeHit(target: character, baseDamage: number): number {
+    let modifiedDamage = baseDamage;
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      modifiedDamage = passive.beforeHit(target, modifiedDamage);
+    }
+    return modifiedDamage;
+  }
+
+  public executeAfterHit(target: character, damageInflicted: number): void {
+    if (!target.isAlive()) return;
+
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      passive.afterHit(target, damageInflicted);
+    }
+  }
+
+  public heal(value: number): void {
+    if (!this.isAlive() || value <= 0) return;
+    this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + value);
+  }
+
+  public receiveDamage(damage: number, attacker?: character): void {
+    if (!this.isAlive()) return;
+
+    let finalDamage = damage;
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      finalDamage = passive.onTakeDamage(finalDamage, attacker);
+    }
+
+    finalDamage = Math.max(0, finalDamage);
+    this.hpCurrent = Math.max(0, this.hpCurrent - finalDamage);
+    console.log(
+      `${this.name} recebeu ${finalDamage} de dano! (HP: ${this.hpCurrent}/${this.hpMax})`
+    );
+
+    if (this.isAlive()) {
+      for (const passive of [...this.passives]) {
+        if (!this.passives.includes(passive)) continue;
+        passive.afterTakeDamage(finalDamage, attacker);
+      }
+    }
+  }
+
+  // --------------------------------------
+  // 4. AÇÕES (1, 2, 3)
+  // --------------------------------------
+
+  private executeByIndex(
+    targetIndices: number[],
+    team: character[],
+    actionIndex: number
+  ): void {
+    const action = this.actions[actionIndex];
+
+    if (action) {
+      action.user = this;
+      let used = false;
+
+      for (const idx of targetIndices) {
+        const target = team[idx];
+
+        if (target) {
+          action.target = target;
+          const coins = this.coinRoll(action.coins, action.chance);
+
+          if (coins >= action.activate) {
+            action.Special();
+          } else {
+            action.Execute();
+          }
+          used = true;
+        } else {
+          console.log(`Nenhum alvo encontrado na posição ${idx}.`);
         }
-        else {
-            action.Execute()
+      }
+
+      if (used) {
+        action.afterUse();
+        for (const passive of [...this.passives]) {
+          if (!this.passives.includes(passive)) continue;
+          passive.onSkillUsed(action, actionIndex + 1);
         }
+      }
+    } else {
+      console.log("Nenhuma habilidade configurada neste slot.");
     }
   }
 
   private roll(min: number, max: number): number {
-    return Math.floor(Math.random()*(max-min+1) + min);
-}
-  
+    return Math.floor(Math.random() * (max - min + 1) + min);
+  }
+
   private verifyChance(chance: number): boolean {
-    const roll = this.roll(1, 100)
-    return roll <= chance
+    const roll = this.roll(1, 100);
+    return roll <= chance;
   }
 
   private coinRoll(coins: number, chance: number): number {
-    let count = 0
-    for(let i=0; i<coins; i++) {
-        if(this.verifyChance(chance)) {
-            count = count + 1
-        }
+    let count = 0;
+    for (let i = 0; i < coins; i++) {
+      if (this.verifyChance(chance)) {
+        count++;
+      }
     }
-    return count
+    return count;
   }
 
-  action1 (target: character): void {
-    this.executeByIndex(target, 0)
+  public action1(targetIndices: number[], team: character[]): void {
+    this.executeByIndex(targetIndices, team, 0);
   }
 
-  action2 (target: character): void {
-    this.executeByIndex(target, 1)
+  public action2(targetIndices: number[], team: character[]): void {
+    this.executeByIndex(targetIndices, team, 1);
   }
 
-  action3 (target: character): void {
-    this.executeByIndex(target, 2)
+  public action3(targetIndices: number[], team: character[]): void {
+    this.executeByIndex(targetIndices, team, 2);
   }
 }
-
-
-
-
-
