@@ -333,11 +333,6 @@ export class character {
 
         if (target) {
           action.target = target;
-          const coins = this.coinRoll(action.coins, action.chance);
-
-          if (coins >= action.activate) {
-            action.Special();
-          } else {
             action.Execute();
           }
           used = true;
@@ -358,16 +353,16 @@ export class character {
     }
   }
 
-  private roll(min: number, max: number): number {
+  protected roll(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1) + min);
   }
 
-  private verifyChance(chance: number): boolean {
+  protected verifyChance(chance: number): boolean {
     const roll = this.roll(1, 100);
     return roll <= chance;
   }
 
-  private coinRoll(coins: number, chance: number): number {
+  protected coinRoll(coins: number, chance: number): number {
     let count = 0;
     for (let i = 0; i < coins; i++) {
       if (this.verifyChance(chance)) {
