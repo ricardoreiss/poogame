@@ -38,7 +38,7 @@ export abstract class Passive {
     return 0;
   }
 
-  defenseBonus(target: character): number {
+  defenseBonus(attacker: character): number {
     return 0;
   }
   
