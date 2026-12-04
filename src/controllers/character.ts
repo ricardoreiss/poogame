@@ -245,6 +245,24 @@ export class character {
     return undefined;
   }
 
+  public getEffect(name: string): Effect | undefined {
+    for (const passive of this.passives) {
+      if (passive instanceof Effect && passive.name === name) {
+        return passive;
+      }
+    }
+    return undefined;
+  }
+
+  public resistsMove(): boolean {
+    for (const passive of this.passives) {
+      if (passive.resistMove()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public tryDodge(): boolean {
     return false;
   }
