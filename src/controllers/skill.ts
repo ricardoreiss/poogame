@@ -72,8 +72,8 @@ export abstract class Skill implements action {
 
     baseDamage = this.user.executeBeforeHit(target, baseDamage);
 
-    const totalAtck = this.user.getAttackPwr() + bonusAttackPwr;
-    const totalDef = target.getDefensePwr();
+    const totalAtck = this.user.getAttackPwr() + bonusAttackPwr + this.user.getAttackBonus(target);
+    const totalDef = target.getDefensePwr() + target.getDefenseBonus(this.user);
     const difference = totalAtck - totalDef;
     const pwrFactor = 1 + difference / (Math.abs(difference) + 25);
 
