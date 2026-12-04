@@ -129,3 +129,43 @@ export class DefensePwrDown extends Effect {
     }
   }
 }
+
+export class RageBait extends Effect {
+  public source: character
+
+  constructor(potency: number, count: number, source: character) {
+    super("RageBait", potency, count)
+    this.source = source
+    this.description =
+      "Ataques contra quem aplicou o efeito ganham attackPwr igual à potência; " +
+      "ataques contra outros alvos perdem essa quantia. " +
+      "Perde 1 de contagem por turno. " +
+      "Ao receber de novo, fica com a potência, quiantia e origem novas"
+  }
+
+  override attackBonus(target: character): number {
+    if (target === this.source) {
+      return this.potency
+    }
+    return -this.potency
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.potency = Math.max(this.potency, newEffect.getPotency())
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+
+    if (newEffect instanceof RageBait) {
+      this.source = newEffect.source
+    }
+  }
+}
+
