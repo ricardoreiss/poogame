@@ -38,6 +38,17 @@ export abstract class Skill implements action {
     this.Execute();
   }
 
+  protected move(target: character, steps: number): void {
+    if (!target.game) return
+
+    if (target.resistsMove()) {
+      console.log(`${target.name} resistiu ao movimento!`)
+      return
+    }
+
+    target.game.move(target, steps)
+  }
+
   afterUse(): void {}
 
   protected canUse(enemies: character[] = []): boolean {
