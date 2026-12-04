@@ -1,0 +1,131 @@
+import { Effect } from './passives'
+
+export class Brainrot extends Effect {
+  constructor(potency: number, count: number) {
+    super("Brainrot", potency, count)
+    this.description =
+      "No início do turno, causa dano igual à potência e perde 1 de contagem. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override onTurnStart(): void {
+    let damage = this.potency
+
+    const menteLisa = this.user.getEffect("MenteLisa")
+    if (menteLisa) {
+      damage = Math.max(0, damage - menteLisa.getPotency())
+      console.log(`MenteLisa reduziu o dano de Brainrot de ${this.user.name}!`)
+      menteLisa.modCount(-1)
+    }
+
+    console.log(`${this.user.name} sofre com Brainrot!`)
+    this.user.receiveDamage(damage)
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.potency = Math.max(this.potency, newEffect.getPotency())
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
+export class MenteLisa extends Effect {
+  constructor(potency: number, count: number) {
+    super("MenteLisa", potency, count)
+    this.description =
+      "Diminui o dano de Brainrot em um valor igual à potência. " +
+      "Perde 1 de contagem toda vez que reduz o dano. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override stack(newEffect: Effect): void {
+    this.potency = Math.max(this.potency, newEffect.getPotency())
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
+export class DefensePwrUp extends Effect {
+  constructor(potency: number, count: number) {
+    super("DefensePwrUp", potency, count)
+    this.description =
+      "Aumenta seu Defense Power em um valor igual a potência do efeito. " +
+      "Perde 1 de contagem todo início de turno. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override onApply(): void {
+    this.user.addDefenseSum(this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addDefenseSum(-this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addDefenseSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
+export class DefensePwrDown extends Effect {
+  constructor(potency: number, count: number) {
+    super("DefensePwrDown", potency, count)
+    this.description =
+      "Diminui seu Defense Power em um valor igual a potência do efeito. " +
+      "Perde 1 de contagem todo início de turno. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override onApply(): void {
+    this.user.addDefenseSum(-this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addDefenseSum(this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addDefenseSum(-difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
