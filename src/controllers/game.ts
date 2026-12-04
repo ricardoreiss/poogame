@@ -70,7 +70,7 @@ import { character } from "./character"
     }
 
     private organizeOrder(): void {
-        this.turnOrder = [...this.team1, ...this.team2].filter((c) => c !== null && c.isAlive())
+        this.turnOrder = [...this.team1, ...this.team2].filter((c): c is character => c !== null && c.isAlive())
         this.turnOrder.sort((a, b) => b.getSpeed() - a.getSpeed())
     }
   
