@@ -130,12 +130,28 @@ export class character {
     return this.attackPwr;
   }
 
+  public getAttackBonus(target: character): number {
+    let bonus = 0;
+    for (const passive of this.passives) {
+      bonus += passive.attackBonus(target);
+    }
+    return bonus;
+  }
+
   public getBaseDefensePwr(): number {
     return this.baseDefensePwr;
   }
 
   public getDefensePwr(): number {
     return this.defensePwr;
+  }
+
+  public getDefenseBonus(target: character): number {
+    let bonus = 0;
+    for (const passive of this.passives) {
+      bonus += passive.defenseBonus(target);
+    }
+    return bonus;
   }
 
   public getBaseSpeed(): number {
