@@ -33,6 +33,15 @@ export abstract class Passive {
   }
 
   onSkillUsed(_skill: action, _slot: number): void {}
+
+  attackBonus(target: character): number {
+    return 0;
+  }
+
+  defenseBonus(target: character): number {
+    return 0;
+  }
+  
 }
 
 export abstract class Effect extends Passive {
