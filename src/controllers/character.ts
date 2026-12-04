@@ -1,7 +1,9 @@
 import type { action } from "./types";
 import { Passive, Effect } from "./passives"
+import type { game } from "./game";
 
 export class character {
+  public game?: game;
   public name: string;
   public id: number;
   public position: number;
