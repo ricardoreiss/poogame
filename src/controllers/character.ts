@@ -146,10 +146,10 @@ export class character {
     return this.defensePwr;
   }
 
-  public getDefenseBonus(target: character): number {
+  public getDefenseBonus(attacker: character): number {
     let bonus = 0;
     for (const passive of this.passives) {
-      bonus += passive.defenseBonus(target);
+      bonus += passive.defenseBonus(attacker);
     }
     return bonus;
   }
