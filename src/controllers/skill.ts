@@ -56,6 +56,12 @@ export abstract class Skill implements action {
     return this.targetPositions.includes(this.target.position);
   }
 
+  protected move(target: character, steps: number): void {
+    if (target.game) {
+      target.game.move(target, steps)
+    }
+  }
+
   protected tryAttack(
     target: character,
     baseDamage: number,
