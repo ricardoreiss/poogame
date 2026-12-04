@@ -247,6 +247,15 @@ export class character {
     return false;
   }
 
+  public resistsMove(): boolean {
+    for (const passive of this.passives) {
+      if (passive.resistMove()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   public executeBeforeHit(target: character, baseDamage: number): number {
     let modifiedDamage = baseDamage;
     for (const passive of [...this.passives]) {
