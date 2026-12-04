@@ -15,8 +15,8 @@ export class BichoPau extends Passive {
 
   override tryDodge(): boolean {
     const roll = Math.floor(Math.random() * 100) + 1  // número de 1 a 100
-    const dodgeChance = this.baseDodgeChance + max(this.user.getSpeed , 40)
-    return roll <= this.dodgeChance
+    const dodgeChance = this.baseDodgeChance + Math.min(this.user.getSpeed(), 40)
+    return roll <= dodgeChance
   }
 }
 
@@ -113,6 +113,8 @@ export class ToVendoReels extends Skill {
 }
 
 export class OlhaEsseVideo extends Skill {
+  private amount: number = 5
+  
   constructor() {
     super(
       "Olha Esse Vídeo",    // name
