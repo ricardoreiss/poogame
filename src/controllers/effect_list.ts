@@ -1,4 +1,5 @@
 import { Effect } from './passives'
+import type { character } from './character'
 
 export class Brainrot extends Effect {
   constructor(potency: number, count: number) {
