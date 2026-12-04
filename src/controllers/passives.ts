@@ -41,6 +41,10 @@ export abstract class Passive {
   defenseBonus(attacker: character): number {
     return 0;
   }
+
+  resistMove(): boolean {
+    return false;
+  }
   
 }
 
