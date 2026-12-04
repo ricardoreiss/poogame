@@ -14,6 +14,7 @@ import { character } from "./character"
             this.team1[avaliable] = character
             character.position = avaliable + 1
             character.setTeam(1)
+            character.game = this
         }
         else {
             console.log("Time cheio")
@@ -37,6 +38,7 @@ import { character } from "./character"
             this.team2[avaliable] = character
             character.position = avaliable + 1
             character.setTeam(2)
+            character.game = this
         }
         else {
             console.log("Time cheio")
@@ -94,6 +96,22 @@ import { character } from "./character"
         team[newIndex] = char
         team[index] = other
         this.updatePositions(team)
+    }
+
+    public move(char: character, steps: number): void {
+        let team = this.team1
+        if (char.getTeam() === 2) {
+            team = this.team2
+        }
+
+        let direction = 1 
+        if (steps < 0) {
+            direction = 0  
+        }
+
+        for (let i = 0; i < Math.abs(steps); i++) {
+            this.ChangeOrder(char, team, direction)
+        }
     }
     
     public newRound(): void {
