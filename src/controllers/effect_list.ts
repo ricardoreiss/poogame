@@ -170,3 +170,53 @@ export class RageBait extends Effect {
   }
 }
 
+export class Festeiro extends Effect {
+  constructor(potency: number, count: number) {
+    super("Festeiro", potency, count)
+    this.description =
+      "No início do turno, cura vida igual à potência e perde 1 de contagem. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior. "
+  }
+
+  override onTurnStart(): void {
+    console.log(`${this.user.name} está festejando e recupera vida!`)
+    this.user.heal(this.potency)
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.potency = Math.max(this.potency, newEffect.getPotency())
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    }
+  }
+}
+
+export class Lascado extends Effect {
+  private blocking: boolean = false
+
+  constructor(potency: number, count: number) {
+    super("Lascado", potency, count)
+    this.description =
+      "Enquanto tiver este efeito, não pode agir no seu turno. " +
+      "Ao receber de novo, fica sempre com o maior valor."
+  }
+
+  override onTurnStart(): void {
+    this.blocking = true
+    if (this.blocking) {
+      this.modCount(-1)
+    }
+  }
+
+  override blocksAction(): boolean {
+    return this.blocking
+  }
+
+  override stack(newEffect: Effect): void {
+    this.potency = Math.max(this.potency, newEffect.getPotency())
+    this.count = Math.max(this.count, newEffect.getCount())
+  }
+}
+
