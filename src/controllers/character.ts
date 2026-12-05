@@ -267,6 +267,15 @@ export class character {
     return false;
   }
 
+  public canAct(): boolean {
+    for (const passive of this.passives) {
+      if (passive.blocksAction()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   public executeBeforeHit(target: character, baseDamage: number): number {
     let modifiedDamage = baseDamage;
     for (const passive of [...this.passives]) {
@@ -336,6 +345,10 @@ export class character {
     team: character[],
     actionIndex: number
   ): void {
+    if (!this.canAct()) {
+      console.log(`${this.name} não pode agir!`);
+      return;
+    }
     const action = this.actions[actionIndex];
 
     if (action) {
