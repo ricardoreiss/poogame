@@ -220,3 +220,102 @@ export class Lascado extends Effect {
   }
 }
 
+export class AttackPwrUp extends Effect {
+  constructor(potency: number, count: number) {
+    super("AttackPwrUp", potency, count)
+    this.description =
+      "Aumenta seu Attack Power em um valor igual a potência do efeito. " +
+      "Perde 1 de contagem todo início de turno. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override onApply(): void {
+    this.user.addAttackSum(this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addAttackSum(-this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addAttackSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
+export class Esperanca extends Effect {
+  private speedBonus: number = 2
+
+  constructor(potency: number, count: number) {
+    super("Esperança", potency, count)
+    this.description =
+      "Aumenta o Defense Power em um valor igual à potência e o Speed em 2. " +
+      "Perde 1 de contagem todo início de turno. " +
+      "Quando acaba, o personagem recebe Decepção."
+  }
+
+  override onApply(): void {
+    this.user.addDefenseSum(this.potency)
+    this.user.addSpeedSum(this.speedBonus)
+  }
+
+  override onRemove(): void {
+    this.user.addDefenseSum(-this.potency)
+    this.user.addSpeedSum(-this.speedBonus)
+
+    // a esperança acabou... agora vem a decepção
+    if (this.user.isAlive()) {
+      console.log(`${this.user.name} perdeu a esperança...`)
+      this.user.applyEffect(new Decepcao(3, 2))
+    }
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.count = Math.max(this.count, newEffect.getCount())
+  }
+}
+
+export class Decepcao extends Effect {
+  constructor(potency: number, count: number) {
+    super("Decepção", potency, count)
+    this.description =
+      "Diminui o Defense Power e o Attack Power em um valor igual à potência. " +
+      "Perde 1 de contagem todo início de turno."
+  }
+
+  override onApply(): void {
+    this.user.addDefenseSum(-this.potency)
+    this.user.addAttackSum(-this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addDefenseSum(this.potency)
+    this.user.addAttackSum(this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.count = Math.max(this.count, newEffect.getCount())
+  }
+}
