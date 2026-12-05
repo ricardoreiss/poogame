@@ -157,6 +157,8 @@ export class OlhaEsseVideo extends Skill {
 }
 
 export class AbraORoblox extends Skill {
+  private amount: number = 5
+  
   constructor() {
     super(
       "Abra o Roblox",    // name
