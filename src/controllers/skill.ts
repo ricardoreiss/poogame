@@ -73,26 +73,26 @@ export abstract class Skill implements action {
     bonusAttackPwr: number = 0
   ): number {
     if (!target || !target.isAlive()) {
-      return attackResult.DEAD_TARGET;
+      return attackResult.DEAD_TARGET
     }
 
     if (target.tryDodge()) {
-      console.log(`${target.name} DODGED!`);
-      return attackResult.DODGED;
+      console.log(`${target.name} DODGED!`)
+      return attackResult.DODGED
     }
 
-    baseDamage = this.user.executeBeforeHit(target, baseDamage);
+    baseDamage = this.user.executeBeforeHit(target, baseDamage)
 
-    const totalAtck = this.user.getAttackPwr() + bonusAttackPwr;
-    const totalDef = target.getDefensePwr();
-    const difference = totalAtck - totalDef;
-    const pwrFactor = 1 + difference / (Math.abs(difference) + 25);
+    const totalAtck = this.user.getAttackPwr() + bonusAttackPwr + this.user.getAttackBonus(target)
+    const totalDef = target.getDefensePwr() + target.getDefenseBonus(this.user)
+    const difference = totalAtck - totalDef
+    const pwrFactor = 1 + difference / (Math.abs(difference) + 25)
 
-    const finalDamage = Math.max(0, Math.floor(baseDamage * pwrFactor));
-    target.receiveDamage(finalDamage, this.user);
+    const finalDamage = Math.max(0, Math.floor(baseDamage * pwrFactor))
+    target.receiveDamage(finalDamage, this.user)
 
-    this.user.executeAfterHit(target, finalDamage);
+    this.user.executeAfterHit(target, finalDamage)
 
-    return attackResult.HIT;
+    return attackResult.HIT
   }
 }
