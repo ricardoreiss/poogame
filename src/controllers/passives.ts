@@ -16,6 +16,10 @@ export abstract class Passive {
   // Início do turno do próprio personagem
   onTurnStart(): void {}
 
+  beforeHeal(): void {}
+
+  afterHeal(): void {}
+
   beforeHit(target: character, baseDamage: number): number {
     return baseDamage;
   }
