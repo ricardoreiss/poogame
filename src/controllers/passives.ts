@@ -53,6 +53,9 @@ export abstract class Passive {
   resistMove(): boolean {
     return false;
   }
+  blocksAction(): boolean {
+    return false;
+  }
 }
 
 export abstract class Effect extends Passive {
