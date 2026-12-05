@@ -27,11 +27,11 @@ export class HamBurger extends Passive {
   }
 }
 
-export class Jupter extends Passive {
+export class IndividuoImovel extends Passive {
   private chance: number = 75
 
   constructor() {
-    super("Jupter")
+    super("Individuo Imovel")
     this.description = "75% de chance de não ser movido por habilidades que mudam de posição."
   }
 
@@ -156,8 +156,8 @@ export class Lukinhas extends character {
       6,          // attackPwr
       25,         // defensePwr
       2,          // speed
-      [],                // skills 
-      [new HamBurger(), new Jupter()]  // passives
+      [new FeiCeTemQueEntender(), new CopoDaguaGoat(), new AMimir()],                // skills 
+      [new HamBurger(), new IndividuoImovel()]  // passives
     )
   }
 }
