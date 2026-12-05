@@ -128,7 +128,7 @@ export class AMimir extends Skill {
     )
     this.description =
       "Todo mundo quer chutar o Lukinhas: aplica RageBait (potência 15) em todos os inimigos. " +
-      "Lukinhas recebe DefensePwrUp de mesma potência com quantia 1. "
+      "Lukinhas recebe DefensePwrUp de mesma potência + 5 com quantia 1. "
   }
 
   Execute(): void {
@@ -142,7 +142,7 @@ export class AMimir extends Skill {
       enemy.applyEffect(new RageBait(this.ragePotency, 2, this.user))
     }
 
-    this.user.applyEffect(new DefensePwrUp(this.ragePotency, 1))
+    this.user.applyEffect(new DefensePwrUp(this.ragePotency+5, 1))
   }
 }
 
