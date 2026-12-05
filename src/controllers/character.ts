@@ -304,6 +304,29 @@ export class character {
     }
   }
 
+  public receiveDamage(damage: number, attacker?: character): void {
+    if (!this.isAlive()) return;
+
+    let finalDamage = damage;
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      finalDamage = passive.onTakeDamage(finalDamage, attacker);
+    }
+  
+    finalDamage = Math.max(0, finalDamage);
+    this.hpCurrent = Math.max(0, this.hpCurrent - finalDamage);
+    console.log(
+      `${this.name} recebeu ${finalDamage} de dano! (HP: ${this.hpCurrent}/${this.hpMax})`
+    );
+  
+    if (this.isAlive()) {
+      for (const passive of [...this.passives]) {
+        if (!this.passives.includes(passive)) continue;
+        passive.afterTakeDamage(finalDamage, attacker);
+      }
+    }
+  }
+
   // --------------------------------------
   // 4. AÇÕES (1, 2, 3)
   // --------------------------------------
@@ -324,8 +347,7 @@ export class character {
 
         if (target) {
           action.target = target;
-            action.Execute();
-          }
+          action.Execute();
           used = true;
         } else {
           console.log(`Nenhum alvo encontrado na posição ${idx}.`);
