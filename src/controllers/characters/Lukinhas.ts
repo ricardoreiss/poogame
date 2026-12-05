@@ -13,12 +13,14 @@ export class HamBurger extends Passive {
       "(potência 10, contagem 2) no atacante."
   }
 
-  override stack(newEffect: Effect): void {
-    this.potency = newEffect.getPotency()
-    this.count = newEffect.getCount()
-
-    if (newEffect instanceof RageBait) {
-      this.source = newEffect.source
+  override afterTakeDamage(damageTaken: number, attacker?: character): void {
+    if (!attacker) return
+    if (attacker.getTeam() === this.user.getTeam()) return
+  
+    const roll = Math.floor(Math.random() * 100) + 1
+    if (roll <= this.chance) {
+      console.log(`${this.user.name} deu um rage bait em ${attacker.name}!`)
+      attacker.applyEffect(new RageBait(10, 2, this.user))
     }
   }
 }
