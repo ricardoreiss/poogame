@@ -287,29 +287,20 @@ export class character {
 
   public heal(value: number): void {
     if (!this.isAlive() || value <= 0) return;
-    this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + value);
-  }
 
-  public receiveDamage(damage: number, attacker?: character): void {
-    if (!this.isAlive()) return;
-
-    let finalDamage = damage;
-    for (const passive of [...this.passives]) {
-      if (!this.passives.includes(passive)) continue;
-      finalDamage = passive.onTakeDamage(finalDamage, attacker);
+    let finalValue = value;
+    for (const passive of this.passives) {
+      finalValue = passive.beforeHeal(finalValue);
     }
-
-    finalDamage = Math.max(0, finalDamage);
-    this.hpCurrent = Math.max(0, this.hpCurrent - finalDamage);
-    console.log(
-      `${this.name} recebeu ${finalDamage} de dano! (HP: ${this.hpCurrent}/${this.hpMax})`
-    );
-
-    if (this.isAlive()) {
-      for (const passive of [...this.passives]) {
-        if (!this.passives.includes(passive)) continue;
-        passive.afterTakeDamage(finalDamage, attacker);
-      }
+  
+    if (finalValue <= 0) return;
+  
+    const hpBefore = this.hpCurrent;
+    this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + finalValue);
+    const curaReal = this.hpCurrent - hpBefore;
+  
+    for (const passive of this.passives) {
+      passive.afterHeal(curaReal);
     }
   }
 
