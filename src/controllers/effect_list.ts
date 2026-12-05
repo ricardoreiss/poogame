@@ -203,11 +203,11 @@ export class Lascado extends Effect {
       "Ao receber de novo, fica sempre com o maior valor."
   }
 
-  override onTurnStart(): void {
-    this.blocking = true
+  override onTurnStart(): void {    
     if (this.blocking) {
       this.modCount(-1)
     }
+    this.blocking = true
   }
 
   override blocksAction(): boolean {
