@@ -102,7 +102,10 @@ export class TheoDoOnibus extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description = "Theo do ônibus assume: cada inimigo tem 20% de chance de receber Lascado."
   }
@@ -131,7 +134,10 @@ export class VaiTerSessao extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description =
       "Aplica Esperança (Defense Power +5 e Speed +2, 2 turnos) em todos os aliados. " +
@@ -169,7 +175,10 @@ export class OTheoTrivago extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "ally",               // targetScope
+      2,                    // minTargets
+      2                     // maxTargets
     )
     this.description =
       "Reserva um hotel da trivago: cura 15 de vida de dois aliados escolhidos " +
@@ -196,7 +205,10 @@ export class CodexDeLux extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description =
       "Causa 18 de dano verdadeiro nos dois primeiros inimigos. " +

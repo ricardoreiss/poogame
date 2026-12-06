@@ -76,7 +76,10 @@ export class ToVendoReels extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "any",                // targetScope
+      1,                    // minTargets
+      1                     // maxTargets
     )
     this.description =
       "Causa 10 de dano no alvo escolhido (qualquer uma das 4 posições) e no que está atrás dele. " +
@@ -87,28 +90,43 @@ export class ToVendoReels extends Skill {
 
   Execute(): void {
     if (!this.canUse()) return
-    const brainrot = this.user.getEffect("Brainrot")
-    if (brainrot) {
-      brainrot.modPotency(1)   
-      brainrot.modCount(1)     
-    } else {
-      this.user.applyEffect(new Brainrot(1, 1))
+
+    if (!this.user.game) return
+    const targetTeam =
+      this.target.getTeam() === this.user.getTeam()
+        ? this.user.game.getAllies(this.user)
+        : this.user.game.getEnemies(this.user)
+    const affectedTargets = this.getTargetIndices(this.target.position, targetTeam)
+
+    for (const index of affectedTargets) {
+      const target = targetTeam[index]
+      if (!target) continue
+
+      const brainrot = this.user.getEffect("Brainrot")
+      if (brainrot) {
+        brainrot.modPotency(1)
+        brainrot.modCount(1)
+      } else {
+        this.user.applyEffect(new Brainrot(1, 1))
+      }
+
+      this.tryAttack(target, this.damage)
     }
-    this.tryAttack(this.target, this.damage)
   }
 
   public getTargetIndices(chosenPosition: number, enemies: character[]): number[] {
-    const index = chosenPosition - 1   
+    const index = enemies.findIndex((enemy) => enemy.position === chosenPosition)
+    if (index === -1) return []
 
     if (enemies.length === 1) {
-      return [index]                    
+      return [index]
     }
 
     if (index === enemies.length - 1) {
-      return [index, index - 1]        
+      return [index, index - 1]
     }
 
-    return [index, index + 1]           
+    return [index, index + 1]
   }
 }
 
@@ -165,7 +183,10 @@ export class AbraORoblox extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "any",                // targetScope
+      1,                    // minTargets
+      1                     // maxTargets
     )
     this.description =
       "Escolhe 1 aliado ou inimigo entre as primeiras 2 casas. " +

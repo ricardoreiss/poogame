@@ -12,10 +12,23 @@ export const TargetType = {
   LAST: "LAST",
 } as const;
 
+export type TargetScope = "enemy" | "ally" | "any" | "none";
+
+export interface ActionTargeting {
+  scope: TargetScope;
+  minTargets: number;
+  maxTargets: number;
+  usePositions: number[];
+  targetPositions: number[];
+  targetType: string;
+}
+
 export interface action {
   name: string;
+  description: string;
   user: character;
   target: character;
+  targeting: ActionTargeting;
   coins: number;
   chance: number;
   activate: number;

@@ -182,3 +182,42 @@ npm run build
 # Inicia o servidor em produção
 npm start
 ```
+
+## 🎮 API do jogo
+
+As rotas do jogo usam o prefixo `/api`. A partida fica em memória e há uma partida ativa por processo.
+
+### `GET /api/personagens`
+
+Retorna o elenco real de Théo, Gabriel e Lukinhas, com atributos, frames, habilidades, passivas e regras de alvo.
+
+### `POST /api/jogo`
+
+Inicia ou substitui a partida ativa. Cada equipe deve conter de um a quatro IDs únicos do catálogo; as equipes podem escolher o mesmo personagem.
+
+```json
+{
+  "player1": [1, 2, 3],
+  "player2": [3, 1]
+}
+```
+
+A resposta inclui as habilidades de cada personagem, a ordem de turnos, o personagem atual e o estado de todos os personagens. Os IDs retornados no estado são os IDs das instâncias na partida e devem ser usados nas ações.
+
+### `GET /api/novarodada`
+
+Avança para o próximo personagem na ordem de turnos. Ao terminar a sequência, inicia a rodada seguinte e retorna o novo estado.
+
+### `POST /api/acao/:id`
+
+`:id` é o nome exato da habilidade retornado pelo catálogo, como `Théo do Ônibus`. Somente o personagem do turno atual pode agir; os alvos válidos dependem da habilidade e podem ser aliados, inimigos ou nenhum.
+
+```json
+{
+  "playerId": 1,
+  "personagemId": 101,
+  "alvos": [201]
+}
+```
+
+Para habilidades sem alvo, envie `"alvos": []`. A API valida a quantidade e as posições permitidas para cada habilidade.

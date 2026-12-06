@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import path from 'path';
 import dotenv from 'dotenv';
+import gameRoutes from './src/routes/gameRoutes';
 
 dotenv.config();
 
@@ -8,6 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
+app.use('/api', gameRoutes);
 
 // --- ROTAS DA API (MVC) ---
 app.get('/api/status', (req: Request, res: Response) => {

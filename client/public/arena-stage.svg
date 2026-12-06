@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#54C8F6"/>
+      <stop offset="1" stop-color="#D2F5FF"/>
+    </linearGradient>
+    <linearGradient id="campus" x1="800" y1="255" x2="800" y2="580" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF8E9"/>
+      <stop offset="1" stop-color="#C8D9D6"/>
+    </linearGradient>
+    <linearGradient id="road" x1="800" y1="520" x2="800" y2="900" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#667B80"/>
+      <stop offset="1" stop-color="#384A55"/>
+    </linearGradient>
+    <pattern id="windows" width="65" height="58" patternUnits="userSpaceOnUse">
+      <rect x="12" y="8" width="35" height="38" rx="2" fill="#E5F4E7"/>
+      <path d="M29 8v38M12 27h35" stroke="#276345" stroke-width="4"/>
+    </pattern>
+    <pattern id="paving" width="108" height="70" patternUnits="userSpaceOnUse" patternTransform="skewX(-25)">
+      <path d="M0 0h108M0 0v70" stroke="#E5F0E7" stroke-opacity=".42" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v900H0z"/>
+  <circle cx="1370" cy="127" r="72" fill="#FFE884"/>
+  <g fill="#FFF" opacity=".92">
+    <path d="M119 143c0-23 19-42 43-42 18 0 34 12 40 29 5-3 11-5 18-5 22 0 40 18 40 40H122c-2-7-3-14-3-22m1030-65c0-21 17-38 38-38 16 0 30 10 35 24 5-3 10-4 16-4 20 0 36 16 36 36h-122c-2-6-3-12-3-18m-360 121c0-15 12-27 27-27 12 0 22 7 26 17 4-2 8-3 12-3 14 0 26 12 26 26H789c-1-4-1-8-1-13"/>
+  </g>
+  <g fill="#7FB9C5">
+    <path d="M0 327h135V166H0zm142 0h119V115H142zm117 0h103V195H259zm971 0h98V158h-98zm102 0h126V102h-126zm132 0h136V180h-136z"/>
+  </g>
+  <g fill="#E5F5EF">
+    <path d="M20 190h26v29H20zm50 0h26v29H70zm-50 52h26v29H20zm50 0h26v29H70zm94-97h25v28h-25zm48 0h25v28h-25zm-48 54h25v28h-25zm48 0h25v28h-25zm-48 54h25v28h-25zm48 0h25v28h-25zm111-33h24v27h-24zm43 0h24v27h-24zm-43 50h24v27h-24zm43 0h24v27h-24zm1023-84h24v28h-24zm45 0h24v28h-24zm-45 54h24v28h-24zm45 0h24v28h-24zm99-105h24v28h-24zm48 0h24v28h-24zm-48 55h24v28h-24zm48 0h24v28h-24zm110 22h24v28h-24zm48 0h24v28h-24zm-48 55h24v28h-24zm48 0h24v28h-24z"/>
+  </g>
+  <path fill="#4B936B" d="M0 327h1600v62H0z"/>
+  <path fill="#2F795D" d="M0 366h1600v32H0z"/>
+  <g transform="translate(0 -174) scale(1 1.3)">
+  <path fill="url(#campus)" stroke="#48685A" stroke-width="8" d="M355 318h890v261H355z"/>
+  <path fill="#1F6040" d="m320 331 109-77 108 77h184l79-72 79 72h184l109-77 108 77v28H320z"/>
+  <path fill="#E7EFE0" d="M383 352h824v207H383z"/>
+  <path fill="url(#windows)" d="M402 367h305v67H402zm0 88h305v62H402zm491-88h305v67H893zm0 88h305v62H893z"/>
+  <path fill="#245E40" d="M731 352h138v227H731z"/>
+  <path fill="#DCEBDD" d="m720 353 80-77 80 77z"/>
+  <path fill="#276345" d="M760 376h80v92h-80z"/>
+  <path fill="#E5F4E7" d="M777 391h46v77h-46z"/>
+  <path stroke="#276345" stroke-width="7" d="M800 391v77m-23-40h46"/>
+  <path fill="#276345" d="M800 340c-18 17-17 43 0 57 17-14 18-40 0-57z"/>
+  </g>
+  <path fill="#C0D4CE" d="M0 400h1600v92H0z"/>
+  <g fill="#367F61">
+    <path d="M101 492c-6-52 15-92 48-92s54 40 48 92H101zm1307 0c-6-52 15-92 48-92s54 40 48 92h-96z"/>
+    <path d="M110 396h77v97h-77zm1307 0h77v97h-77z"/>
+  </g>
+  <path fill="#A3CBB4" d="M0 492h1600v81H0z"/>
+  <path fill="#E7C77B" d="M0 550h1600v20H0z"/>
+  <path fill="url(#road)" d="M0 570h1600v330H0z"/>
+  <path fill="url(#paving)" d="M0 570h1600v330H0z"/>
+  <path stroke="#F3D778" stroke-width="8" d="M0 581h1600"/>
+  <path stroke="#FFF1A3" stroke-opacity=".8" stroke-width="5" d="m0 626 800-54 800 54"/>
+  <path stroke="#E4F6EE" stroke-opacity=".62" stroke-width="4" d="M800 573v327M460 594l-105 306m785-306 105 306"/>
+  <path fill="#FFF1A3" d="M760 535h80v17h-80z"/>
+  <path fill="#F1F7E8" d="M0 790h1600v110H0z" opacity=".09"/>
+</svg>

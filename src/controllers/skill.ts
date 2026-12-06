@@ -1,5 +1,11 @@
 import type { character } from './character'
-import { attackResult, TargetType, type action } from "./types"
+import {
+  attackResult,
+  TargetType,
+  type ActionTargeting,
+  type TargetScope,
+  type action,
+} from "./types"
 
 export abstract class Skill implements action {
   public name: string;
@@ -9,6 +15,7 @@ export abstract class Skill implements action {
   public coins: number;
   public chance: number;
   public activate: number;
+  public targeting: ActionTargeting;
 
   protected usePositions: number[];
   protected targetPositions: number[];
@@ -21,7 +28,10 @@ export abstract class Skill implements action {
     activate: number = 1,
     usePositions: number[] = [1, 2, 3, 4],
     targetPositions: number[] = [1, 2, 3, 4],
-    targetType: string = TargetType.POSITIONS
+    targetType: string = TargetType.POSITIONS,
+    targetScope: TargetScope = "enemy",
+    minTargets: number = 1,
+    maxTargets: number = 1
   ) {
     this.name = name;
     this.coins = coins;
@@ -30,6 +40,14 @@ export abstract class Skill implements action {
     this.usePositions = usePositions;
     this.targetPositions = targetPositions;
     this.targetType = targetType;
+    this.targeting = {
+      scope: targetScope,
+      minTargets,
+      maxTargets,
+      usePositions: [...usePositions],
+      targetPositions: [...targetPositions],
+      targetType,
+    };
   }
 
   abstract Execute(): void;

@@ -1,4 +1,4 @@
-import type { action } from "./types";
+import type { ActionTargeting, action } from "./types";
 import { Passive, Effect } from "./passives"
 import type { game } from "./game";
 
@@ -254,16 +254,32 @@ export class character {
     return undefined;
   }
 
+  public getActiveEffects(): {
+    name: string;
+    description: string;
+    potency?: number;
+    duration?: number;
+  }[] {
+    return this.passives
+      .filter((passive): passive is Effect => passive instanceof Effect)
+      .map((effect) => ({
+        name: effect.name,
+        description: effect.description,
+        potency: effect.getPotency(),
+        duration: effect.getCount(),
+      }))
+  }
+
+  public tryDodge(): boolean {
+    return false;
+  }
+
   public resistsMove(): boolean {
     for (const passive of this.passives) {
       if (passive.resistMove()) {
         return true;
       }
     }
-    return false;
-  }
-
-  public tryDodge(): boolean {
     return false;
   }
 
@@ -355,15 +371,21 @@ export class character {
       action.user = this;
       let used = false;
 
-      for (const idx of targetIndices) {
-        const target = team[idx];
+      if (action.targeting.scope === "none") {
+        action.target = this;
+        action.Execute();
+        used = true;
+      } else {
+        for (const idx of targetIndices) {
+          const target = team[idx];
 
-        if (target) {
-          action.target = target;
-          action.Execute();
-          used = true;
-        } else {
-          console.log(`Nenhum alvo encontrado na posição ${idx}.`);
+          if (target) {
+            action.target = target;
+            action.Execute();
+            used = true;
+          } else {
+            console.log(`Nenhum alvo encontrado na posição ${idx}.`);
+          }
         }
       }
 
@@ -396,6 +418,42 @@ export class character {
       }
     }
     return count;
+  }
+
+  public getActionNames(): string[] {
+    return this.actions.map((action) => action.name);
+  }
+
+  public getActionDetails(): {
+    id: string;
+    description: string;
+    targeting: ActionTargeting;
+  }[] {
+    return this.actions.map((action) => ({
+      id: action.name,
+      description: action.description,
+      targeting: {
+        ...action.targeting,
+        usePositions: [...action.targeting.usePositions],
+        targetPositions: [...action.targeting.targetPositions],
+      },
+    }));
+  }
+
+  public getPassiveDetails(): { name: string; description: string }[] {
+    return this.passives.map(({ name, description }) => ({ name, description }));
+  }
+
+  public useActionByName(name: string, targets: character[]): boolean {
+    const actionIndex = this.actions.findIndex((action) => action.name === name);
+    if (actionIndex === -1) return false;
+
+    this.executeByIndex(
+      targets.map((_, index) => index),
+      targets,
+      actionIndex
+    );
+    return true;
   }
 
   public action1(targetIndices: number[], team: character[]): void {
