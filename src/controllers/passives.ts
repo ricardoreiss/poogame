@@ -42,6 +42,10 @@ export abstract class Passive {
 
   onSkillUsed(_skill: action, _slot: number): void {}
 
+  onReceveEffect(effect: Effect, potency: number, count: number): {potency: number, count: number} {
+    return { potency: potency, count: count }
+  }
+
   attackBonus(_target: character): number {
     return 0;
   }
@@ -53,6 +57,7 @@ export abstract class Passive {
   resistMove(): boolean {
     return false;
   }
+
   blocksAction(): boolean {
     return false;
   }

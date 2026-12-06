@@ -57,6 +57,41 @@ export class MenteLisa extends Effect {
   }
 }
 
+export class Hackeado extends Effect {
+  constructor(potency: number, count: number) {
+    super("Hackeado", potency, count)
+    this.description = "Diminui sua capacidade de cura em um por potência" + 
+    "A cada turno perde 1 de contagem" + 
+    "Se aplicado novamente, pega as maiores potências e contagens ou adiciona um"
+  }
+
+  override beforeHeal(amount: number) {
+    let finalHeal = amount - this.potency
+    finalHeal = Math.max(0, finalHeal)
+
+    return finalHeal
+  }
+
+  override onTurnStart() {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      this.potency = newEffect.getPotency()
+    }
+    else {
+      this.potency = this.potency + 1
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
 export class DefensePwrUp extends Effect {
   constructor(potency: number, count: number) {
     super("DefensePwrUp", potency, count)
@@ -246,6 +281,40 @@ export class AttackPwrUp extends Effect {
     if (newEffect.getPotency() > this.potency) {
       const difference = newEffect.getPotency() - this.potency
       this.user.addAttackSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
+export class Bind extends Effect {
+  constructor (potency: number, count: number) {
+    super("Bind", potency, count)
+    this.description = "Diminui o Speed em um valor igual à potência" +
+    "Perde um de contagem todo início de turno"
+  }
+
+  override onApply(): void {
+    this.user.addSpeedSum(-this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addSpeedSum(this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addDefenseSum(difference)
       this.potency = newEffect.getPotency()
     }
 

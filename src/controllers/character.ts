@@ -214,15 +214,29 @@ export class character {
   }
 
   public applyEffect(newEffect: Effect): void {
+    let currentPotency = newEffect.potency
+    let currentCount = newEffect.count
+
+    for (const passive of [...this.passives]) {
+      const result = passive.onReceveEffect(newEffect, currentPotency, currentCount);
+      currentPotency = result.potency
+      currentCount = result.count
+    }
+    newEffect.potency = currentPotency
+    newEffect.count = currentCount
+
+    if (newEffect.potency <= 0 || newEffect.count <= 0) {
+      return
+    }
     const existing = this.passives.find(
       (p) => p instanceof Effect && p.name === newEffect.name
     ) as Effect | undefined;
 
     if (existing) {
-      existing.stack(newEffect);
+      existing.stack(newEffect)
     } else {
-      this.addPassive(newEffect);
-      newEffect.onApply();
+      this.addPassive(newEffect)
+      newEffect.onApply()
     }
   }
 
@@ -272,6 +286,10 @@ export class character {
 
   public tryDodge(): boolean {
     return false;
+  }
+
+  public listEffects(): Effect[] {
+    return this.passives.filter((passive): passive is Effect => passive instanceof Effect);
   }
 
   public resistsMove(): boolean {
@@ -351,7 +369,13 @@ export class character {
       }
     }
   }
+  public addMaxHp(amount: number): void {
+      if (amount <= 0) return
 
+      this.hpMax += amount
+      this.hpCurrent = Math.min(this.hpCurrent, this.hpMax)
+      return
+  }
   // --------------------------------------
   // 4. AÇÕES (1, 2, 3)
   // --------------------------------------
