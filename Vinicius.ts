@@ -1,0 +1,127 @@
+import { character } from '../character'
+import { Passive } from '../passives'
+import { RageBait, Lascado, Esperanca, AttackPwrUp } from '../effect_list'
+import { TargetType, attackResult } from '../types'
+import { Skill } from '../skill'
+
+// passives:
+export class a_nao_mano_nao_e_possivel extends Passive {
+  private used: boolean = false        
+    
+
+  constructor() {
+    super("A não mano não é possível")
+    this.description = "Vinicius ignora o primeiro efeito que lhe é imposto e fica imune a ele por três turnos"
+  }
+
+  
+}
+
+export class Ce_e_burro extends Passive {
+  private allies: number = 3;
+
+  constructor() {
+    super("Ce é burro?")
+    this.description = "Se um aliado morrer, Vinícius fica incrédulo com a péssima performance dele e aplica Defense PWR Up em todos os seus aliados"
+  }
+
+  override onRoundStart() {
+    const vivos = this.user.game.getAllies(this.user).length
+    if(vivos < allies) {
+      for (const allie of this.user.game.getAllies(this.user)) {
+        allie.applyEffect(new DefensePwrUp(1, 1))
+      }
+    }
+  }
+
+}
+
+// skills:
+export class TropecouMano extends Skill {
+  private amount: 
+
+  constructor() {
+    super(
+      "Tropeçou mano?",     // name
+      0,                    // coins
+      0,                   // chance
+      1,                    // activate
+      [1, 2, 3, 4],         // usePositions
+      [1],         // targetPositions
+      TargetType.POSITIONS  // targetType
+    )
+    this.description = "Vinicius causa um dano baixo e aplica Ragebait no primeiro oponente"
+  }
+
+  Execute(): void {
+    if (!this.user.isAlive()) return
+
+    const acertou = this.tryAttack(this.target, this.amount)
+    if (acertou === attackResult.HIT) {
+      const ragebait = this.target.getEffect("RageBait")
+      if (ragebait) {
+        ragebait.modPotency(1)
+        ragebait.modCount(1)
+      }
+      else {
+        this.target.applyEffect(new RageBait(1, 1))
+      }
+    }
+  }
+}
+
+export class NamoralCara extends Skill {
+  constructor() {
+    super(
+      "Namoral Cara",    // name
+      0,                    // coins
+      0,                   // chance
+      1,                    // activate
+      [1, 2, 3, 4],         // usePositions
+      [1, 2, 3, 4],         // targetPositions
+      TargetType.POSITIONS  // targetType
+    )
+    this.description = "Ao repetir seu bordão, os aliados vizinhos de Vinícius recebem o efeito Icônico e tem seu próximo dano cortado pela metade (ou 25%, decidem ai)."
+  }
+
+  Execute(): void {
+    
+  }
+}
+
+export class ConfiaNoPai extends Skill {
+  private damage: number = 18
+
+  constructor() {
+    super(
+      "Confia no Pai",       // name
+      0,                    // coins
+      50,                   // chance
+      1,                    // activate
+      [1, 2, 3, 4],         // usePositions
+      [1, 2, 3, 4],         // targetPositions
+      TargetType.POSITIONS  // targetType
+    )
+    this.description = "Vinícius dá N de dano em 2 personagens, com 40% de chance de aplicar Slow."
+  }
+
+  Execute(): void {
+    
+  }
+}
+
+export class Vinicius extends character {
+  constructor(id: number) {
+    super(
+      "Vinicius",    // name
+      id,        // id
+      0,         // position
+      110,       // hpMax
+      8,         // attackPwr
+      9,        // defensePwr
+      4,         // speed
+      [new TropecouMano(), new NamoralCara(), new ConfiaNoPai()],  // skills
+      [new a_nao_mano_nao_e_possivel(), new Ce_e_burro()]                         // passives
+    )
+  }
+}
