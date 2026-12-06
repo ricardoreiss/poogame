@@ -354,6 +354,7 @@ export class character {
 
       this.hpMax += amount
       this.hpCurrent = Math.min(this.hpCurrent, this.hpMax)
+      return
   }
   // --------------------------------------
   // 4. AÇÕES (1, 2, 3)
