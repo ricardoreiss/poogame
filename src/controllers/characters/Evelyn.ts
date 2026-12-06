@@ -204,10 +204,10 @@ export class Evelyn extends character {
       "Evelyn",    // name
       id,        // id
       0,         // position
-      100,       // hpMax
-      11,         // attackPwr
+      75,       // hpMax
+      12,         // attackPwr
       8,        // defensePwr
-      4,         // speed
+      6,         // speed
       [new GarotaProgramacao(), new VicioEmGacha(), new OoTubarao()],  // skills
       [new Energetico(), new Hacker()]                         // passives
     )
