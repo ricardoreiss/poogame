@@ -171,8 +171,8 @@ export class AbraORoblox extends Skill {
     )
     this.description =
       "Escolhe 1 aliado ou inimigo entre as primeiras 2 casas. " +
-      "Aliado: Cura 5 de Vida, move 1 passo para trás, aplica DefensePwrUp (Potency 5, Count 2)" +
-      "Inimigo: Ataca com 5 de dano, move 1 passo para frente, aplica DefensePwrDown (Potency 5, Count 2) se acertar"
+      "Aliado: Cura 5 de Vida, move 1 passo para frente, aplica DefensePwrUp (Potency 5, Count 2)" +
+      "Inimigo: Ataca com 5 de dano, move 1 passo para trás, aplica DefensePwrDown (Potency 5, Count 2) se acertar"
   }
 
   Execute(): void {
@@ -181,13 +181,13 @@ export class AbraORoblox extends Skill {
     if (this.target.getTeam() === this.user.getTeam()) {
       this.target.heal(this.amount)
       console.log(`${this.target.name} foi curado em ${this.amount}!`)
-      this.move(this.target, 1)                          
+      this.move(this.target, -1)                          
       this.target.applyEffect(new DefensePwrUp(5, 2))
     } else {
       const result = this.tryAttack(this.target, this.amount)
                                
       if (result === attackResult.HIT) {
-        this.move(this.target, -1)
+        this.move(this.target, 1)
         this.target.applyEffect(new DefensePwrDown(5, 2))
       }
     }
