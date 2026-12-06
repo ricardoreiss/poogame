@@ -111,12 +111,34 @@ export class NamoralCara extends Skill {
   }
 
   Execute(): void {
-    
+    const position = this.user.position;
+    if (this.user.game.getAllies(this.user)[position]) {
+      const allie = this.user.game.getAllies(this.user)[position]
+      const iconico = allie.getEffect("Icônico")
+      if (iconico) {
+        iconico.modPotency(1)
+        iconico.modCount(1)
+      }
+      else {
+        allie.applyEffect(new Icônico(1, 1))
+      }
+    }
+    if (this.user.game.getAllies(this.user)[position-2]) {
+      const allie = this.user.game.getAllies(this.user)[position-2]
+      const iconico = allie.getEffect("Icônico")
+      if (iconico) {
+        iconico.modPotency(1)
+        iconico.modCount(1)
+      }
+      else {
+        allie.applyEffect(new Icônico(1, 1))
+      }
+    }
   }
 }
 
 export class ConfiaNoPai extends Skill {
-  private damage: number = 18
+  private amount: number = 5
 
   constructor() {
     super(
@@ -132,7 +154,35 @@ export class ConfiaNoPai extends Skill {
   }
 
   Execute(): void {
-    
+    const hit1 = this.tryAttack(this.target, this.amount)
+    if (hit1 === attackResult.HIT) {
+      const chance = this.user.roll(1, 100)
+      if (chance > 60) {
+        const bind = this.target.getEffect("Bind")
+        if (bind) {
+          bind.modPotency(1)
+          bind.modCount(1)
+        }
+        else {
+          this.target.applyEffect(new Bind(1,1))
+        }
+      }
+    }
+
+    const hit2 = this.tryAttack(this.target, this.amount)
+    if (hit2 === attackResult.HIT) {
+      const chance = this.user.roll(1, 100)
+      if (chance > 60) {
+        const bind = this.target.getEffect("Bind")
+        if (bind) {
+          bind.modPotency(1)
+          bind.modPotency(1)
+        }
+        else {
+          this.target.applyEffect(new Bind(1,1))
+        }
+      }
+    }
   }
 }
 

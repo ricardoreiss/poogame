@@ -257,6 +257,30 @@ export class AttackPwrUp extends Effect {
   }
 }
 
+export class Bind extends Effect {
+  constructor (potency: number, count: number) {
+    super("Bind", potency, count)
+    this.description = "Diminui o Speed em um valor igual à potência" +
+    "Perde um de contagem todo início de turno"
+  }
+
+  override onApply(): void {
+    this.user.addSpeedSum(-this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addSpeedSum(this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.count = Math.max(this.count, newEffect.getCount())
+  }
+}
+
 export class Esperanca extends Effect {
   private speedBonus: number = 2
 
