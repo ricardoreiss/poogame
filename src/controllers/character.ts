@@ -349,7 +349,17 @@ export class character {
       }
     }
   }
+  public addMaxHp(amount: number, heal: boolean = true): void {
+      if (amount <= 0) return;
 
+      this.hpMax += amount;
+
+      if (healByAmount) {
+        this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + amount);
+      } else {
+        this.hpCurrent = Math.min(this.hpMax, this.hpCurrent);
+      }
+  }
   // --------------------------------------
   // 4. AÇÕES (1, 2, 3)
   // --------------------------------------
