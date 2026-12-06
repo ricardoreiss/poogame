@@ -28,7 +28,7 @@ export class ILoveStacking extends Passive {
   }
 
   // slot = 1, 2 ou 3
-  override onSkillUsed(skill: action, slot: number): void {
+  override onSkillUsed(_skill: action, slot: number): void {
     this.lastSkill = slot
   }
 
@@ -113,8 +113,6 @@ export class ToVendoReels extends Skill {
 }
 
 export class OlhaEsseVideo extends Skill {
-  private amount: number = 5
-  
   constructor() {
     super(
       "Olha Esse Vídeo",    // name

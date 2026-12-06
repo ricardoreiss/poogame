@@ -15,7 +15,7 @@ export class HamBurger extends Passive {
       "(potência 10, contagem 2) no atacante."
   }
 
-  override afterTakeDamage(damageTaken: number, attacker?: character): void {
+  override afterTakeDamage(_damageTaken: number, attacker?: character): void {
     if (!attacker) return
     if (attacker.getTeam() === this.user.getTeam()) return
   

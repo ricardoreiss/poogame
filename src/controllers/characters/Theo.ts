@@ -19,7 +19,7 @@ export class IndianoGuerreiro extends Passive {
       "\"O Theo, Trivago\" por \"Códex de Lux\"."
   }
 
-  override onTakeDamage(damage: number, attacker?: character): number {
+  override onTakeDamage(damage: number, _attacker?: character): number {
     if (this.used) return damage
 
     const hpAfter = this.user.getHpCurrent() - damage
@@ -34,7 +34,7 @@ export class IndianoGuerreiro extends Passive {
     return damage
   }
 
-  override afterTakeDamage(damageTaken: number, attacker?: character): void {
+  override afterTakeDamage(_damageTaken: number, _attacker?: character): void {
     if (!this.revivePending) return
     this.revivePending = false
 
