@@ -351,6 +351,14 @@ export class character {
       }
     }
   }
+  
+  public addMaxHp(amount: number): void {
+      if (amount <= 0) return
+
+      this.hpMax += amount
+      this.hpCurrent = Math.min(this.hpCurrent, this.hpMax)
+      return
+  }
 
   // --------------------------------------
   // 4. AÇÕES (1, 2, 3)
