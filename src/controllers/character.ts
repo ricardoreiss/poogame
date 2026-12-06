@@ -268,6 +268,10 @@ export class character {
     return undefined;
   }
 
+  public listEffects(): Effect [] {
+    return this.passives.filter(p => p instanceof Effect)
+  }
+
   public resistsMove(): boolean {
     for (const passive of this.passives) {
       if (passive.resistMove()) {

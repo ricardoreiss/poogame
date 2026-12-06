@@ -55,7 +55,14 @@ export class Ce_e_burro extends Passive {
     const vivos = this.user.game.getAllies(this.user).length
     if(vivos < allies) {
       for (const allie of this.user.game.getAllies(this.user)) {
-        allie.applyEffect(new DefensePwrUp(1, 1))
+        const dPwr = allie.getEffect("DefensePwrUp")
+        if (dPwr) {
+          dPwr.modPotency(1)
+          dPwr.modPotency(1)
+        }
+        else{
+          allie.applyEffect(new DefensePwrUp(1, 1))
+        }
       }
     }
   }

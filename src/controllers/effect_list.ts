@@ -57,6 +57,41 @@ export class MenteLisa extends Effect {
   }
 }
 
+export class Hackeado extends Effect {
+  constructor(potency: number, count: number) {
+    super("Hackeado", potency, count)
+    this.description = "Diminui sua capacidade de cura em um por potência" + 
+    "A cada turno perde 1 de contagem" + 
+    "Se aplicado novamente, pega as maiores potências e contagens ou adiciona um"
+  }
+
+  override beforeHeal(amount: number) {
+    let finalHeal = amount - this.potency
+    finalHeal = Math.max(0, finalHeal)
+
+    return finalHeal
+  }
+
+  override onTurnStart() {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      this.potency = newEffect.getPotency()
+    }
+    else {
+      this.potency = this.potency + 1
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
 export class DefensePwrUp extends Effect {
   constructor(potency: number, count: number) {
     super("DefensePwrUp", potency, count)
@@ -277,7 +312,17 @@ export class Bind extends Effect {
   }
 
   override stack(newEffect: Effect): void {
-    this.count = Math.max(this.count, newEffect.getCount())
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addDefenseSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
   }
 }
 
