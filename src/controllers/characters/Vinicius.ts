@@ -1,20 +1,46 @@
 import { character } from '../character'
-import { Passive } from '../passives'
+import { Passive, Effect } from '../passives'
 import { RageBait, Lascado, Esperanca, AttackPwrUp } from '../effect_list'
 import { TargetType, attackResult } from '../types'
 import { Skill } from '../skill'
 
 // passives:
 export class a_nao_mano_nao_e_possivel extends Passive {
-  private used: boolean = false        
-    
+  private used: boolean = false   
+  private immuneName: string = ""        
+  private immuneActive: boolean = false  
+  private turnsLeft: number = 3
 
   constructor() {
     super("A não mano não é possível")
     this.description = "Vinicius ignora o primeiro efeito que lhe é imposto e fica imune a ele por três turnos"
   }
 
-  
+  override onReceveEffect(effect: Effect, potency: number, count: number): { potency: number, count: number } {
+    if (this.immuneActive && effect.name === this.immuneName) {
+      return { potency: 0, count: 0 }
+    }
+
+    if (!this.used) {
+      this.used = true
+      this.immuneName = effect.name
+      this.immuneActive = true
+      this.turnsLeft = 3
+      return { potency: 0, count: 0 }
+    }
+
+    return { potency: potency, count: count }
+  }
+
+  override onTurnStart(): void {
+    if (!this.immuneActive) return
+
+    if (this.turnsLeft === 0) {
+      this.immuneActive = false
+    } else {
+      this.turnsLeft = this.turnsLeft - 1
+    }
+  }
 }
 
 export class Ce_e_burro extends Passive {
