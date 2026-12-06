@@ -1,7 +1,9 @@
 import type { action } from "./types";
 import { Passive, Effect } from "./passives"
+import type { game } from "./game";
 
 export class character {
+  public game?: game;
   public name: string;
   public id: number;
   public position: number;
@@ -243,8 +245,13 @@ export class character {
     return undefined;
   }
 
-  public tryDodge(): boolean {
-    return false;
+  public getEffect(name: string): Effect | undefined {
+    for (const passive of this.passives) {
+      if (passive instanceof Effect && passive.name === name) {
+        return passive;
+      }
+    }
+    return undefined;
   }
 
   public resistsMove(): boolean {
@@ -254,6 +261,19 @@ export class character {
       }
     }
     return false;
+  }
+
+  public tryDodge(): boolean {
+    return false;
+  }
+
+  public canAct(): boolean {
+    for (const passive of this.passives) {
+      if (passive.blocksAction()) {
+        return false;
+      }
+    }
+    return true;
   }
 
   public executeBeforeHit(target: character, baseDamage: number): number {
@@ -276,7 +296,21 @@ export class character {
 
   public heal(value: number): void {
     if (!this.isAlive() || value <= 0) return;
-    this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + value);
+
+    let finalValue = value;
+    for (const passive of this.passives) {
+      finalValue = passive.beforeHeal(finalValue);
+    }
+
+    if (finalValue <= 0) return;
+
+    const hpBefore = this.hpCurrent;
+    this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + finalValue);
+    const curaReal = this.hpCurrent - hpBefore;
+
+    for (const passive of this.passives) {
+      passive.afterHeal(curaReal);
+    }
   }
 
   public receiveDamage(damage: number, attacker?: character): void {
@@ -311,6 +345,10 @@ export class character {
     team: character[],
     actionIndex: number
   ): void {
+    if (!this.canAct()) {
+      console.log(`${this.name} não pode agir!`);
+      return;
+    }
     const action = this.actions[actionIndex];
 
     if (action) {
@@ -322,13 +360,7 @@ export class character {
 
         if (target) {
           action.target = target;
-          const coins = this.coinRoll(action.coins, action.chance);
-
-          if (coins >= action.activate) {
-            action.Special();
-          } else {
-            action.Execute();
-          }
+          action.Execute();
           used = true;
         } else {
           console.log(`Nenhum alvo encontrado na posição ${idx}.`);
@@ -347,16 +379,16 @@ export class character {
     }
   }
 
-  private roll(min: number, max: number): number {
+  protected roll(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1) + min);
   }
 
-  private verifyChance(chance: number): boolean {
+  protected verifyChance(chance: number): boolean {
     const roll = this.roll(1, 100);
     return roll <= chance;
   }
 
-  private coinRoll(coins: number, chance: number): number {
+  protected coinRoll(coins: number, chance: number): number {
     let count = 0;
     for (let i = 0; i < coins; i++) {
       if (this.verifyChance(chance)) {

@@ -16,6 +16,14 @@ export abstract class Passive {
   // Início do turno do próprio personagem
   onTurnStart(): void {}
 
+  beforeHeal(value: number): number {
+    return value;
+  }
+
+  afterHeal(value: number): number {
+    return value;
+  }
+
   beforeHit(_target: character, baseDamage: number): number {
     return baseDamage;
   }
@@ -34,18 +42,20 @@ export abstract class Passive {
 
   onSkillUsed(_skill: action, _slot: number): void {}
 
-  attackBonus(target: character): number {
+  attackBonus(_target: character): number {
     return 0;
   }
 
-  defenseBonus(attacker: character): number {
+  defenseBonus(_attacker: character): number {
     return 0;
   }
 
   resistMove(): boolean {
     return false;
   }
-  
+  blocksAction(): boolean {
+    return false;
+  }
 }
 
 export abstract class Effect extends Passive {
