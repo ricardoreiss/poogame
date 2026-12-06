@@ -157,7 +157,7 @@ export class ConfiaNoPai extends Skill {
       [1, 2, 3, 4],         // targetPositions
       TargetType.POSITIONS  // targetType
     )
-    this.description = "Vinícius dá N de dano em 2 personagens, com 40% de chance de aplicar Slow."
+    this.description = "Vinícius dá N de dano em 2 personagens, com 40% de chance de aplicar Bind."
   }
 
   Execute(): void {
