@@ -292,6 +292,40 @@ export class AttackPwrUp extends Effect {
   }
 }
 
+export class Haste extends Effect {
+  constructor(potency: number, count: number) {
+    super("Haste", potency, count)
+    this.description =
+      "Aumenta o Speed em um valor igual à potência. " +
+      "Perde um de contagem todo início de turno."
+  }
+
+  override onApply(): void {
+    this.user.addSpeedSum(this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addSpeedSum(-this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addSpeedSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
 export class Bind extends Effect {
   constructor (potency: number, count: number) {
     super("Bind", potency, count)
