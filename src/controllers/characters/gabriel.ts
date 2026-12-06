@@ -146,11 +146,11 @@ export class OlhaEsseVideo extends Skill {
       this.target.heal(amount + userPotency * 2)
       console.log(`${this.target.name} foi curado em ${amount}!`)
     } else {
-      this.tryAttack(this.target, amount, userPotency * 4)
+      const result = this.tryAttack(this.target, amount, userPotency * 4)
     }
 
     const newPotency = userPotency - 2
-    if (newPotency > 0) {
+    if (newPotency > 0 && result === attackResult.HIT) {
       this.target.applyEffect(new Brainrot(newPotency, 2))
     }
   }
@@ -185,8 +185,9 @@ export class AbraORoblox extends Skill {
       this.target.applyEffect(new DefensePwrUp(5, 2))
     } else {
       const result = this.tryAttack(this.target, this.amount)
-      this.move(this.target, -1)                         
+                               
       if (result === attackResult.HIT) {
+        this.move(this.target, -1)
         this.target.applyEffect(new DefensePwrDown(5, 2))
       }
     }
