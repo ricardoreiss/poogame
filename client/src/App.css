@@ -4318,18 +4318,9 @@ body,
   min-height: 100dvh;
   margin: 0;
   overflow: hidden;
-  background: transparent;
-}
-
-.splash-screen::before {
-  position: fixed;
-  z-index: -1;
-  inset: 0;
   background:
     linear-gradient(180deg, rgba(21, 43, 62, 0.12), rgba(18, 30, 45, 0.12) 48%, rgba(15, 25, 39, 0.38)),
     url("/arena-stage.svg?v=2") center bottom / auto 120vh no-repeat;
-  content: "";
-  pointer-events: none;
 }
 
 .splash-logo {
