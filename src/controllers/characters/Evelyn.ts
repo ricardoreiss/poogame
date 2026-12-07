@@ -1,14 +1,13 @@
 import { character } from '../character'
 import { Passive, Effect } from '../passives'
-import { RageBait, Lascado, Esperanca, AttackPwrUp } from '../effect_list'
-import { TargetType, attackResult } from '../types'
+import { Brainrot, Hackeado, AttackPwrUp } from '../effect_list'
+import { TargetType, attackResult, action } from '../types'
 import { Skill } from '../skill'
 
 // passives:
 export class Energetico extends Passive {
   private damage: number = 5
   private bonusDamage: number = 10
-  private lastSkill: action | null = null;
 
   constructor() {
     super("Energético")
@@ -16,14 +15,13 @@ export class Energetico extends Passive {
   }
 
   override onSkillUsed(skill: action, slot: number) {
-    this.lastSkill = skill
-    if(!(this.lastSkill instanceof GarotaProgramacao)) {
+    if(!(skill instanceof GarotaProgramacao)) {
       this.user.receiveDamage(this.damage)
     }
   }
 
   override afterHit(target: character, damageInflicted: number) {
-    if (target.isAlive() && damageInflicted > 0 && !(this.lastSkill instanceof GarotaProgramacao)) {
+    if (target.isAlive() && damageInflicted > 0) {
       target.receiveDamage(this.bonusDamage)
     }
   }
@@ -41,14 +39,7 @@ export class Hacker extends Passive {
     if (target.isAlive() && damageInflicted > 0) {
       const roll = this.user.roll(1, 100)
       if (roll <= this.chance) {
-        const hackeado = target.getEffect("Hackeado")
-        if (hackeado) {
-          hackeado.modPotency(1)
-          hackeado.modCount(1)
-        }
-        else {
-          target.applyEffect(new Hackeado(1, 1))
-        }
+        target.applyEffect(new Hackeado(1, 1))
       }
     }
   }
@@ -64,25 +55,23 @@ export class GarotaProgramacao extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "ally",              //targetScope
+      1,                    //minTargets
+      1,                    //maxTargets
     )
     this.description = "Evelyn tira todos os efeitos de um aliado e aumenta o próprio Attack Power"
   }
 
   Execute(): void {
+    if (!this.user.game) return
     const allies = this.user.game.getAllies(this.user)
     if (allies.includes(this.target)) {
       for (const effect of [...this.target.listEffects()]) {
           this.target.removeEffect(effect.name)
         }
-      const atkPwr = this.user.getEffect("AttackPwrUp")
-      if (atkPwr) {
-        atkPwr.modPotency(1)
-      }
-      else {
-        this.user.applyEffect(new AttackPwrUp(1, 1))
-      }
-      }
+      this.user.applyEffect(new AttackPwrUp(1, 1))
+    }
   }
 }
 
@@ -98,7 +87,10 @@ export class VicioEmGacha extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "enemy",              //targetScope
+      1,                    //minTargets
+      1,                    //maxTargets
     )
     this.description = "Evelyn abre um jogo de gacha e dá 4 tiros no banner de ataques" + 
     "Primeiro tiro: Causa 15 de dano no primeiro oponente da fila (100%)" + 
@@ -108,6 +100,7 @@ export class VicioEmGacha extends Skill {
   }
 
   Execute(): void {
+    if (!this.target.game) return
     const t = this.target
     for(let i = 0; i < this.coins; i++) {
       if (this.user.verifyChance(this.chances[i])) {
@@ -141,24 +134,21 @@ export class OoTubarao extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "enemy",              //targetScope
+      1,                    //minTargets
+      1,                    //maxTargets
     )
     this.description = "Evelyn liberta seu tubarão em campo, dando 15 de dano no alvo selecionado e 10 de dano em oponentes adjacentes ao alvo principal" + 
     "Alvos acertados tem 30% de chance de serem afetados com Brainrot"
   }
 
   Execute(): void {
+    if (!this.target.game) return
     const t1 = this.tryAttack(this.target, this.amount1)
     if (t1 === attackResult.HIT) {
       if (this.user.verifyChance(this.chance)) {
-        const brainrot = this.target.getEffect("Brainrot")
-        if (brainrot) {
-          brainrot.modPotency(1)
-          brainrot.modCount(1)
-        }
-        else {
-          this.target.applyEffect(new Brainrot(1, 1))
-        }
+        this.target.applyEffect(new Brainrot(1, 1))
       }
 
       const target2 = this.target.game.getAllies(this.target)[this.target.position]
@@ -166,14 +156,7 @@ export class OoTubarao extends Skill {
         const t2 = this.tryAttack(target2, this.amount2)
         if (t2 === attackResult.HIT) {
           if (this.user.verifyChance(this.chance)) {
-            const brainrot = target2.getEffect("Brainrot")
-            if (brainrot) {
-              brainrot.modPotency(1)
-              brainrot.modCount(1)
-            }
-            else {
-              target2.applyEffect(new Brainrot(1, 1))
-            }
+            target2.applyEffect(new Brainrot(1, 1))
           }
         }
       }
@@ -183,14 +166,7 @@ export class OoTubarao extends Skill {
         const t3 = this.tryAttack(target3, this.amount2)
         if (t3 === attackResult.HIT) {
           if (this.user.verifyChance(this.chance)) {
-            const brainrot = target3.getEffect("Brainrot")
-            if (brainrot) {
-              brainrot.modPotency(1)
-              brainrot.modCount(1)
-            }
-            else {
-              target3.applyEffect(new Brainrot(1, 1))
-            }
+            target3.applyEffect(new Brainrot(1, 1))
           }
         }
       }
