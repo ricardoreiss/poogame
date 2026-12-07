@@ -41,7 +41,7 @@ export class MainRenekton extends Passive {
   }
 
   override afterHit(_target: character, _damageInflicted: number): void {
-    this.user.applyEffect(new Fury(5, 4));
+    this.user.applyEffect(new Fury(2, 4));
   }
 
   override onReceiveEffect(
@@ -165,8 +165,8 @@ export class Indigena extends Skill {
 }
 
 export class ComboDoRenekton extends Skill {
-  private dashDamage: number = 6
-  private hitDamage: number = 10
+  private dashDamage: number = 4
+  private hitDamage: number = 8
   private stunDamage: number = 6
   private areaDamage: number = 8
   private defenseDown: number = 8
