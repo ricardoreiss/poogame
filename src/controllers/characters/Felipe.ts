@@ -49,13 +49,17 @@ export class MainRenekton extends Passive {
     count: number
   ): { potency: number; count: number } {
     if (effect.name === "Fury") {
-      const existingFury = this.user.getEffect("Fury")
-
+      const existingFury = this.user.getEffect("Fury");
       const totalFury = (existingFury ? existingFury.getPotency() : 0) + potency;
       this.updateDefenseBonus(totalFury);
     }
-
     return { potency, count };
+  }
+
+  override onEffectModified(effect: Effect): void {
+    if (effect.name === "Fury") {
+      this.updateDefenseBonus(effect.getPotency());
+    }
   }
 
   override onRemoveEffect(effect: Effect): void {
@@ -110,6 +114,9 @@ export class DeixaQueEuBalanceio extends Skill {
     if (this.user.verifyChance(this.effectChance)) {
       this.target.applyEffect(new DefensePwrDown(this.potency, 2))
     }
+
+    this.lastTarget = this.target
+    this.lastTurn = turn
   }
 }
 
