@@ -240,7 +240,7 @@ export class character {
   }
 
   public removeEffect(name: string): void {
-    const index = this.passives.findIndex((p): p is Effect => p instanceof Effect && p.name === effectName)
+    const index = this.passives.findIndex((p): p is Effect => p instanceof Effect && p.name === name)
     if (index === -1) return
 
     const [removedEffect] = this.passives.splice(index, 1) as [Effect]
