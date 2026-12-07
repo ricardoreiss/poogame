@@ -5753,22 +5753,16 @@ body,
 
 .battle-command-row {
   display: flex;
-  min-height: 0;
-  flex: 0 0 auto;
+  height: 16px;
+  min-height: 16px;
+  flex: 0 0 16px;
   align-items: center;
   justify-content: center;
+  margin-top: clamp(104px, 12vh, 128px);
   color: #fff3a2;
-  font-size: 10px;
+  font-size: clamp(7px, 1vw, 10px);
   font-weight: 850;
-}
-
-.battle-turn-warning {
-  padding: 2px 8px;
-  border: 1px solid rgba(255, 104, 112, 0.72);
-  border-radius: 5px;
-  color: #ffd1d4;
-  background: rgba(91, 20, 34, 0.78);
-  text-align: center;
+  white-space: nowrap;
 }
 
 .battle-command-button {

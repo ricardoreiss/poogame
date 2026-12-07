@@ -1,6 +1,8 @@
 import { CodexDeLux, Theo } from '../controllers/characters/Theo'
 import { Gabriel } from '../controllers/characters/gabriel'
 import { Lukinhas } from '../controllers/characters/Lukinhas'
+import { Evelyn } from '../controllers/characters/Evelyn'
+import { Vinicius } from '../controllers/characters/Vinicius'
 import { character } from '../controllers/character'
 import type { ActionTargeting } from '../controllers/types'
 
@@ -48,6 +50,16 @@ const characters: CharacterDefinition[] = [
     id: 3,
     spritePath: '/personagens-frames/08_lukinhas',
     create: (instanceId) => new Lukinhas(instanceId),
+  },
+  {
+    id: 4,
+    spritePath: '/personagens-frames/01_evelyn',
+    create: (instanceId) => new Evelyn(instanceId),
+  },
+  {
+    id: 5,
+    spritePath: '/personagens-frames/06_vinicius',
+    create: (instanceId) => new Vinicius(instanceId),
   },
 ]
 

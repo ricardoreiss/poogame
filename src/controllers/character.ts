@@ -214,18 +214,17 @@ export class character {
   }
 
   public applyEffect(newEffect: Effect): void {
-    let currentPotency = newEffect.potency
-    let currentCount = newEffect.count
+    let currentPotency = newEffect.getPotency()
+    let currentCount = newEffect.getCount()
 
     for (const passive of [...this.passives]) {
       const result = passive.onReceveEffect(newEffect, currentPotency, currentCount);
       currentPotency = result.potency
       currentCount = result.count
     }
-    newEffect.potency = currentPotency
-    newEffect.count = currentCount
+    newEffect.setPotencyAndCount(currentPotency, currentCount)
 
-    if (newEffect.potency <= 0 || newEffect.count <= 0) {
+    if (currentPotency <= 0 || currentCount <= 0) {
       return
     }
     const existing = this.passives.find(

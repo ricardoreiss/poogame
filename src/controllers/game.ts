@@ -1,4 +1,5 @@
 import { character } from "./character"
+import type { ActionTargeting } from "./types"
 
  export class game {
     private rounds = 0
@@ -110,19 +111,8 @@ import { character } from "./character"
                 if (!targeting.usePositions.includes(fighter.position)) return false
                 if (targeting.scope === "none") return true
 
-                const candidates =
-                    targeting.scope === "enemy"
-                        ? this.getEnemies(fighter)
-                        : targeting.scope === "ally"
-                            ? this.getAllies(fighter)
-                            : [...this.getAllies(fighter), ...this.getEnemies(fighter)]
-                const validTargets = candidates.filter(
-                    (target) =>
-                        target.isAlive() &&
-                        (targeting.targetType !== "POSITIONS" ||
-                            targeting.targetPositions.includes(target.position))
-                )
-                return validTargets.length >= targeting.minTargets
+                const validTargets = this.getValidTargets(fighter, targeting)
+                return targeting.minTargets === 0 || validTargets.length > 0
             })
             .map(({ index }) => index)
 
@@ -276,5 +266,26 @@ import { character } from "./character"
         if (char.getTeam() === 1) return this.getTeam1();
         if (char.getTeam() === 2) return this.getTeam2();
         return [];
+    }
+
+    public getValidTargets(fighter: character, targeting: ActionTargeting): character[] {
+        if (targeting.scope === "none") return []
+
+        const candidates =
+            targeting.scope === "enemy"
+                ? this.getEnemies(fighter)
+                : targeting.scope === "ally"
+                    ? this.getAllies(fighter)
+                    : [...this.getAllies(fighter), ...this.getEnemies(fighter)]
+        const validTargets = candidates.filter(
+            (target) =>
+                target.isAlive() &&
+                (targeting.targetType !== "POSITIONS" ||
+                    targeting.targetPositions.includes(target.position))
+        )
+
+        if (targeting.targetType === "FIRST") return validTargets.slice(0, 1)
+        if (targeting.targetType === "LAST") return validTargets.slice(-1)
+        return validTargets
     }
 }

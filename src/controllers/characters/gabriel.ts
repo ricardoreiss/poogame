@@ -158,11 +158,12 @@ export class OlhaEsseVideo extends Skill {
 
     const amount = 8
 
+    let result: number | undefined
     if (this.target.getTeam() === this.user.getTeam()) {
       this.target.heal(amount + userPotency * 2)
       console.log(`${this.target.name} foi curado em ${amount}!`)
     } else {
-      const result = this.tryAttack(this.target, amount, userPotency * 4)
+      result = this.tryAttack(this.target, amount, userPotency * 4)
     }
 
     const newPotency = userPotency - 2

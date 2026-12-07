@@ -148,11 +148,13 @@ export function Leaderboard() {
 
 ## 🚀 Como Executar o Projeto
 
+Requer Node.js LTS instalado.
+
 ### 1. Instalar Dependências
 Na raiz do projeto (`poogame/`):
 ```bash
 npm install
-cd client && npm install && cd ..
+npm install --prefix client
 ```
 
 ### 2. Rodar em Ambiente de Desenvolvimento
@@ -189,7 +191,7 @@ As rotas do jogo usam o prefixo `/api`. A partida fica em memória e há uma par
 
 ### `GET /api/personagens`
 
-Retorna o elenco real de Théo, Gabriel e Lukinhas, com atributos, frames, habilidades, passivas e regras de alvo.
+Retorna o elenco de Théo, Gabriel, Lukinhas, Evelyn e Vinicius, com atributos, frames, habilidades, passivas e regras de alvo.
 
 ### `POST /api/jogo`
 
@@ -221,3 +223,14 @@ Avança para o próximo personagem na ordem de turnos. Ao terminar a sequência,
 ```
 
 Para habilidades sem alvo, envie `"alvos": []`. A API valida a quantidade e as posições permitidas para cada habilidade.
+
+## Publicar gratuitamente
+
+O GitHub Pages publica apenas arquivos estáticos e não executa o servidor Express. Para manter frontend e backend no mesmo servidor, este repositório inclui um Blueprint do Render em `render.yaml`. O Render usa o GitHub como fonte do código e publica o site e a API no mesmo domínio, sem precisar configurar CORS.
+
+1. Faça um fork deste repositório para sua conta do GitHub e envie para ele as alterações que deseja publicar.
+2. No Render, crie uma conta e escolha **New → Blueprint**.
+3. Conecte o fork e confirme a criação do serviço `poogame` no plano **Free**.
+4. Quando o deploy terminar, abra o endereço `onrender.com` fornecido pelo Render.
+
+O plano gratuito suspende o serviço após 15 minutos sem tráfego; a próxima visita pode levar cerca de um minuto para carregar. Como a partida fica em memória, ela é perdida quando o serviço suspende, reinicia ou recebe um novo deploy. Consulte os [limites atuais do plano gratuito do Render](https://render.com/docs/free#free-web-services).

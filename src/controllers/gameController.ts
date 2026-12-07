@@ -240,9 +240,16 @@ export const GameController = {
     }
 
     const { targeting } = actionDetails
+    const validTargets = session.engine.getValidTargets(currentCharacter, targeting)
+    const minimumTargets =
+      targeting.minTargets === 0
+        ? 0
+        : Math.min(targeting.minTargets, validTargets.length)
     if (
-      alvos.length < targeting.minTargets ||
+      (targeting.minTargets > 0 && validTargets.length === 0) ||
+      alvos.length < minimumTargets ||
       alvos.length > targeting.maxTargets ||
+      alvos.length > validTargets.length ||
       !targeting.usePositions.includes(currentCharacter.position)
     ) {
       res.status(400).json({ error: 'A quantidade de alvos ou posição não é válida para esta habilidade.' })
@@ -252,53 +259,11 @@ export const GameController = {
     const targets: character[] = []
     for (const targetId of alvos) {
       const target = session.characters.get(targetId)
-      if (!target) {
-        res.status(400).json({ error: 'alvos contém um personagem que não está na partida.' })
+      if (!target || !validTargets.includes(target)) {
+        res.status(400).json({ error: 'Um ou mais alvos não são válidos para esta habilidade.' })
         return
       }
       targets.push(target)
-    }
-
-    const enemies = session.engine.getEnemies(currentCharacter)
-    const allies = session.engine.getAllies(currentCharacter)
-    const allowedTargets =
-      targeting.scope === 'enemy'
-        ? enemies
-        : targeting.scope === 'ally'
-          ? allies
-          : [...allies, ...enemies]
-
-    if (
-      targets.some(
-        (target) =>
-          !target.isAlive() ||
-          !allowedTargets.includes(target) ||
-          (targeting.targetType === 'POSITIONS' &&
-            !targeting.targetPositions.includes(target.position))
-      )
-    ) {
-      res.status(400).json({ error: 'Um ou mais alvos não são válidos para esta habilidade.' })
-      return
-    }
-
-    if (
-      (targeting.targetType === 'FIRST' || targeting.targetType === 'LAST') &&
-      targets.some((target) => {
-        const orderedTargets =
-          targeting.scope === 'enemy'
-            ? enemies
-            : targeting.scope === 'ally'
-              ? allies
-              : allowedTargets
-        const expectedTarget =
-          targeting.targetType === 'FIRST'
-            ? orderedTargets[0]
-            : orderedTargets[orderedTargets.length - 1]
-        return target !== expectedTarget
-      })
-    ) {
-      res.status(400).json({ error: 'O alvo escolhido não corresponde à posição exigida.' })
-      return
     }
 
     if (!currentCharacter.useActionByName(actionName, targets)) {

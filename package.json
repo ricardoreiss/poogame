@@ -8,7 +8,7 @@
     "dev": "tsx watch server.ts",
     "build": "tsc && npm run client:build",
     "client:build": "npm run build --prefix client",
-    "start": "node dist/server.js"
+    "start": "node -e \"process.env.NODE_ENV='production'; require('./dist/server.js')\""
   },
   "repository": {
     "type": "git",

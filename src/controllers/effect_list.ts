@@ -314,7 +314,7 @@ export class Bind extends Effect {
   override stack(newEffect: Effect): void {
     if (newEffect.getPotency() > this.potency) {
       const difference = newEffect.getPotency() - this.potency
-      this.user.addDefenseSum(difference)
+      this.user.addSpeedSum(-difference)
       this.potency = newEffect.getPotency()
     }
 
@@ -323,6 +323,22 @@ export class Bind extends Effect {
     } else {
       this.count = this.count + 1
     }
+  }
+}
+
+export class Iconico extends Effect {
+  constructor(potency: number, count: number) {
+    super("Icônico", potency, count)
+    this.description = "Reduz pela metade o próximo dano causado."
+  }
+
+  override beforeHit(_target: character, baseDamage: number): number {
+    this.modCount(-1)
+    return Math.floor(baseDamage / 2)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.count = Math.max(this.count, newEffect.getCount())
   }
 }
 

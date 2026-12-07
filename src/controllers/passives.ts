@@ -42,7 +42,7 @@ export abstract class Passive {
 
   onSkillUsed(_skill: action, _slot: number): void {}
 
-  onReceveEffect(effect: Effect, potency: number, count: number): {potency: number, count: number} {
+  onReceveEffect(_effect: Effect, potency: number, count: number): {potency: number, count: number} {
     return { potency: potency, count: count }
   }
 
@@ -89,6 +89,11 @@ export abstract class Effect extends Passive {
 
   public getCount(): number {
     return this.count;
+  }
+
+  public setPotencyAndCount(potency: number, count: number): void {
+    this.potency = potency;
+    this.count = count;
   }
 
   public modPotency(amount: number): void {

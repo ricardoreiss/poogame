@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { UserModel } from '../models/userModel';
 
 export const UserController = {
-  getUsers: async (req: Request, res: Response): Promise<void> => {
+  getUsers: async (_req: Request, res: Response): Promise<void> => {
     try {
       const users = await UserModel.findAll();
       res.json(users);

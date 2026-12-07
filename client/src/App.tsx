@@ -130,15 +130,25 @@ const iconFiles = {
     'A mimir Ronca',
     'Abra o Roblox',
     'Códex de Lux',
+    'Confia no pai',
     'Copo dágua GOAT',
     'Fêi cê tem que entender',
+    'Garota Programação',
+    'Namoral cara',
     'O Theo Trivago',
+    'Ó o Tubarão',
     'Théo do Ônibus',
     'To vendo reels',
+    'Tropeçou mano',
     'Vai ter sessão',
+    'Vício em Gacha',
   ],
   Passivas: [
+    'A não mano não é possível',
     'Bicho-Pau',
+    'Cê é burro',
+    'Energético',
+    'Hacker',
     'Ham Burger',
     'I love Stacking',
     'Indiano Guerreiro',
@@ -152,6 +162,8 @@ const iconFiles = {
     'Defense PWR Up',
     'Esperança',
     'Festeiro',
+    'Hackeado',
+    'Icônico',
     'Lascado',
     'Ragebait',
   ],
@@ -179,7 +191,11 @@ function getIconPath(category: IconCategory, name: string): string | undefined {
     : undefined
 }
 
-function describeTargeting(targeting: TargetingRules): string {
+function describeTargeting(
+  targeting: TargetingRules,
+  minTargets = targeting.minTargets,
+  maxTargets = targeting.maxTargets,
+): string {
   if (targeting.scope === 'none') return 'Sem alvo'
 
   const targetType =
@@ -189,11 +205,39 @@ function describeTargeting(targeting: TargetingRules): string {
         ? 'aliado'
         : 'aliado ou inimigo'
   const count =
-    targeting.minTargets === targeting.maxTargets
-      ? `${targeting.minTargets} ${targeting.minTargets === 1 ? 'alvo' : 'alvos'}`
-      : `${targeting.minTargets} a ${targeting.maxTargets} alvos`
+    minTargets === maxTargets
+      ? `${minTargets} ${minTargets === 1 ? 'alvo' : 'alvos'}`
+      : `${minTargets} a ${maxTargets} alvos`
 
   return `${count} · ${targetType}`
+}
+
+function getSelectableTargetCount(
+  targeting: TargetingRules,
+  fighters: FighterStatus[],
+  actor: TurnCharacter | null,
+): number {
+  if (targeting.scope === 'none' || !actor) return 0
+
+  const eligibleTargets = fighters.filter((fighter) => {
+    if (!fighter.vivo) return false
+
+    const matchesScope =
+      targeting.scope === 'any' ||
+      (targeting.scope === 'ally' && fighter.playerId === actor.playerId) ||
+      (targeting.scope === 'enemy' && fighter.playerId !== actor.playerId)
+    const matchesPosition =
+      targeting.targetType !== 'POSITIONS' ||
+      targeting.targetPositions.includes(fighter.posicao)
+
+    return matchesScope && matchesPosition
+  })
+
+  if (targeting.targetType === 'FIRST' || targeting.targetType === 'LAST') {
+    return Math.min(eligibleTargets.length, 1)
+  }
+
+  return eligibleTargets.length
 }
 
 async function requestApi<T>(path: string, init?: RequestInit): Promise<T> {
@@ -407,6 +451,24 @@ function App() {
   const selectedAbilityDetails = currentActorActions.find(
     (ability) => ability.id === selectedAbility,
   )
+  const selectedAbilityTargeting = selectedAbilityDetails?.targeting
+  const selectableTargetCount =
+    selectedAbilityTargeting && game
+      ? getSelectableTargetCount(selectedAbilityTargeting, game.status, currentActor)
+      : 0
+  const effectiveTargeting = selectedAbilityTargeting
+    ? {
+        ...selectedAbilityTargeting,
+        minTargets:
+          selectedAbilityTargeting.minTargets > 0 && selectableTargetCount > 0
+            ? Math.min(selectedAbilityTargeting.minTargets, selectableTargetCount)
+            : selectedAbilityTargeting.minTargets,
+        maxTargets:
+          selectedAbilityTargeting.scope !== 'none' && selectableTargetCount > 0
+            ? Math.min(selectedAbilityTargeting.maxTargets, selectableTargetCount)
+            : selectedAbilityTargeting.maxTargets,
+      }
+    : undefined
   const currentActorStatus = game?.status.find(
     (fighter) => fighter.personagemId === currentActor?.personagemId,
   )
@@ -519,8 +581,9 @@ function App() {
       !currentActor ||
       !selectedAbility ||
       !targeting ||
-      selectedTargets.length < targeting.minTargets ||
-      selectedTargets.length > targeting.maxTargets
+      !effectiveTargeting ||
+      selectedTargets.length < effectiveTargeting.minTargets ||
+      selectedTargets.length > effectiveTargeting.maxTargets
     ) return
 
     setBusy(true)
@@ -1381,7 +1444,7 @@ function App() {
             {game.jogoEncerrado ? (
               <span>{winner ? `${winner} venceu` : 'Fim de jogo'}</span>
             ) : currentActorIsLascado ? (
-              <span className="battle-turn-warning">
+              <span>
                 Lascado: este personagem não pode usar habilidades; só pode pular o turno.
               </span>
             ) : selectedAbility ? (
@@ -1389,10 +1452,15 @@ function App() {
                 {!selectedAbilityDetails
                   ? 'Habilidade indisponível'
                   : selectedAbilityDetails.targeting.scope === 'none' ||
-                      (selectedTargets.length >= selectedAbilityDetails.targeting.minTargets &&
-                        selectedTargets.length <= selectedAbilityDetails.targeting.maxTargets)
+                      (effectiveTargeting !== undefined &&
+                        selectedTargets.length >= effectiveTargeting.minTargets &&
+                        selectedTargets.length <= effectiveTargeting.maxTargets)
                     ? 'Ação pronta para executar'
-                    : `Selecione ${describeTargeting(selectedAbilityDetails.targeting)}`}
+                    : `Selecione ${describeTargeting(
+                        selectedAbilityDetails.targeting,
+                        effectiveTargeting?.minTargets,
+                        effectiveTargeting?.maxTargets,
+                      )}`}
               </span>
             ) : null}
           </div>
@@ -1475,9 +1543,10 @@ function App() {
               disabled={
                 !selectedAbility ||
                 !selectedAbilityDetails ||
+                !effectiveTargeting ||
                 !currentActorStatus?.podeAgir ||
-                selectedTargets.length < (selectedAbilityDetails?.targeting.minTargets ?? 1) ||
-                selectedTargets.length > (selectedAbilityDetails?.targeting.maxTargets ?? 0) ||
+                selectedTargets.length < effectiveTargeting.minTargets ||
+                selectedTargets.length > effectiveTargeting.maxTargets ||
                 busy ||
                 game.jogoEncerrado
               }

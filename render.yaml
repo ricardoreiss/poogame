@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: poogame
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm ci --prefix client && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/status
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
