@@ -93,6 +93,7 @@ export class Perdi extends Passive {
 // skills:
 export class TheoDoOnibus extends Skill {
   private lascadoChance: number = 20
+  private damage: number = 10
 
   constructor() {
     super(
@@ -107,14 +108,14 @@ export class TheoDoOnibus extends Skill {
       1,                     // minTargets
       4                      // maxTargets
     )
-    this.description = "Cada inimigo escolhido tem 20% de chance de receber Lascado."
+    this.description = "Ataca um inimigo causando 10 de dano, se acertar tem 20% de chance de receber Lascado."
   }
 
   Execute(): void {
-    if (!this.user.isAlive()) return
-    if (!this.target.isAlive()) return
+    if (!this.canUse()) return
+    const result = this.tryAttack(this.target, this.damage, 0)
 
-    if (this.user.verifyChance(this.lascadoChance)) {
+    if (this.user.verifyChance(this.lascadoChance) && result === attackResult.HIT) {
       this.target.applyEffect(new Lascado(1, 1))
     }
   }
@@ -138,7 +139,7 @@ export class VaiTerSessao extends Skill {
       4                      // maxTargets
     )
     this.description =
-      "Aplica Esperança (Defense Power +5 e Speed +2, 2 turnos) nos aliados escolhidos. " +
+      "Aplica Esperança (Defense Power +8 e Speed +2, 2 turnos) nos aliados escolhidos. " +
       "Quando acaba, eles ficam com Decepção (Defense e Attack Power -3, 2 turnos). " +
       "Só pode ser usada de novo quando nenhum aliado tiver Esperança ou Decepção."
   }
@@ -156,7 +157,7 @@ export class VaiTerSessao extends Skill {
     }
 
     if (this.canApplySession && this.target.getTeam() === this.user.getTeam()) {
-      this.target.applyEffect(new Esperanca(5, 2))
+      this.target.applyEffect(new Esperanca(8, 2))
     }
   }
 
@@ -184,7 +185,7 @@ export class OTheoTrivago extends Skill {
     )
     this.description =
       "Reserva um hotel da trivago: cura 15 de vida de até dois aliados escolhidos " +
-      "e aplica AttackPwrUp (potência 3, contagem 2) neles."
+      "e aplica AttackPwrUp (potência 5, contagem 2) neles."
   }
 
   Execute(): void {
@@ -192,7 +193,7 @@ export class OTheoTrivago extends Skill {
     if (this.target.getTeam() !== this.user.getTeam()) return
 
     this.target.heal(this.healAmount)
-    this.target.applyEffect(new AttackPwrUp(3, 2))
+    this.target.applyEffect(new AttackPwrUp(5, 2))
   }
 }
 
