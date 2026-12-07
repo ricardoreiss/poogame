@@ -446,3 +446,44 @@ export class Iconico extends Effect {
     this.modCount(1)
   }
 }
+
+export class Fury extends Effect {
+  private static readonly MAX_POTENCY = 15
+
+  constructor(potency: number, count: number) {
+    super("Fury", Math.min(potency, Fury.MAX_POTENCY), count)
+    this.description =
+      "Aumenta seu Attack Power em potencia (máximo 15), perde 1 de quantia no início do turno."
+  }
+
+  override onApply(): void {
+    this.user.addAttackSum(this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addAttackSum(-this.potency)
+  }
+
+  override modPotency(amount: number): void {
+    const previousPotency = this.potency
+    const modAmount = Math.min(amount, Fury.MAX_POTENCY - this.potency)
+
+    if (modAmount === 0) return
+
+    super.modPotency(modAmount)
+
+    if (this.potency > 0) {
+      const realDiff = this.potency - previousPotency
+      this.user.addAttackSum(realDiff)
+    }
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    this.modPotency(newEffect.getPotency())
+    this.modCount(newEffect.getCount())
+  }
+}
