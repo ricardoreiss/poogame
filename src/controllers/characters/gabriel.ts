@@ -38,7 +38,7 @@ export class ILoveStacking extends Passive {
         const menteLisa = this.user.getEffect("MenteLisa")
         if (menteLisa) {
           menteLisa.modPotency(1)
-          menteLisa.modCount(1)
+          menteLisa.modCount(2)
         } else {
           this.user.applyEffect(new MenteLisa(1, 2))
         }
@@ -173,7 +173,7 @@ export class OlhaEsseVideo extends Skill {
       console.log(`${this.target.name} foi curado em ${this.amount}!`)
       this.target.applyEffect(new Brainrot(newPotency, 2))
     } else {
-      result = this.tryAttack(this.target, this.amount, userPotency * 4)
+      result = this.tryAttack(this.target, this.amount + userPotency * 4, 0)
       if (newPotency > 0 && result === attackResult.HIT) {
         this.target.applyEffect(new Brainrot(newPotency, 2))
       }
@@ -183,7 +183,7 @@ export class OlhaEsseVideo extends Skill {
 }
 
 export class AbraORoblox extends Skill {
-  private amount: number = 5
+  private amount: number = 10
   
   constructor() {
     super(
@@ -200,8 +200,8 @@ export class AbraORoblox extends Skill {
     )
     this.description =
       "Escolhe 1 aliado ou inimigo entre as primeiras 2 casas. " +
-      "Aliado: Cura 5 de Vida, move 1 passo para frente, aplica DefensePwrUp (Potency 5, Count 2)" +
-      "Inimigo: Ataca com 5 de dano, move 1 passo para trás, aplica DefensePwrDown (Potency 5, Count 2) se acertar"
+      "Aliado: Cura 10 de Vida, move 1 passo para frente, aplica DefensePwrUp (Potency 5, Count 2)" +
+      "Inimigo: Ataca com 10 de dano, move 1 passo para trás, aplica DefensePwrDown (Potency 5, Count 2) se acertar"
   }
 
   Execute(): void {
