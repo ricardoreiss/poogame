@@ -84,11 +84,11 @@ export class TodoMundoPodeVestirAMascara extends Passive {
         this.bonusNextSkillDamage = true
         break
       case 2:
-        this.user.applyEffect(new DefensePwrUp(3, 1))
+        this.user.applyEffect(new DefensePwrUp(3, 2))
         this.bonusNextSkillDamage = false
         break
       case 3:
-        this.user.applyEffect(new Haste(2, 1))
+        this.user.applyEffect(new Haste(2, 2))
         this.bonusNextSkillDamage = false
         break
       case 4: //a maneira para ativar está em uma função do ricardo
@@ -223,7 +223,7 @@ export class ImprimindoCamiseta extends Skill {
 
     const allies = this.user.game.getAllies(this.user)
     const position = this.user.getPosition()
-    const frontAlly = allies[position - 1]
+    const frontAlly = allies.find((ally) => ally.position === position - 1 && ally.isAlive())
 
     switch (position) {
       case 1: {
@@ -239,7 +239,7 @@ export class ImprimindoCamiseta extends Skill {
       case 2:
       case 3: {
         if (!frontAlly || !frontAlly.isAlive()) return
-        frontAlly.applyEffect(new DefensePwrUp(3, 2))
+        frontAlly.applyEffect(new DefensePwrUp(3, 3))
         this.move(this.user, 1)
         ;(this.user as character & { onMove?: () => void }).onMove?.()
         break
