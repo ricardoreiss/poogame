@@ -26,7 +26,7 @@ export class MainRenekton extends Passive {
   constructor() {
     super("Main Renekton");
     this.description =
-      "Sempre que acertar um golpe ganha fúria, além disso para cada 2 de fúria se ganha 1 de defense Power.";
+      "Sempre que acertar um golpe ganha 2 de fúria, além disso para cada 2 de fúria se ganha 1 de defense Power.";
   }
 
   private updateDefenseBonus(furyPotency: number): void {
@@ -41,7 +41,7 @@ export class MainRenekton extends Passive {
   }
 
   override afterHit(_target: character, _damageInflicted: number): void {
-    this.user.applyEffect(new Fury(5, 4));
+    this.user.applyEffect(new Fury(2, 4));
   }
 
   override onReceiveEffect(
@@ -165,8 +165,8 @@ export class Indigena extends Skill {
 }
 
 export class ComboDoRenekton extends Skill {
-  private dashDamage: number = 6
-  private hitDamage: number = 10
+  private dashDamage: number = 4
+  private hitDamage: number = 8
   private stunDamage: number = 6
   private areaDamage: number = 8
   private defenseDown: number = 8
@@ -188,9 +188,9 @@ export class ComboDoRenekton extends Skill {
     )
     this.description =
       "Faz o Combo do Renekton, escolhendo 1 alvo principal entre os 2 primeiros. " +
-      "Causa 6 de dano no alvo principal e todos na frente, dando Defense Power Down (8, 2) se tiver 5 de Fury, " +
-      "depois dando 1 ataque de 10 de dano e outro de 6 de dano, mas que aplica Lascado se tiver 5 de Fury, " +
-      "ganha 10 de vida máxima e ataca o alvo principal e adjacentes, curando metade do dano se tiver 5 de Fury, " +
+      "Causa 4 de dano no alvo principal e todos na frente, dando Defense Power Down (8, 2) se tiver 5 de Fury, " +
+      "depois dando 1 ataque de 8 de dano e outro de 6 de dano, mas que aplica Lascado se tiver 5 de Fury, " +
+      "ganha 10 de vida máxima e ataca o alvo principal e adjacentes causando 8 de dano, curando metade do dano se tiver 5 de Fury, " +
       "causando 6 de dano no alvo principal e todos na frente novamente e causando Defense Power Down novamente com a mesma condição."
   }
  
@@ -240,7 +240,7 @@ export class ComboDoRenekton extends Skill {
   }
  
   private dash(enemies: character[]): void {
-    const hasEnemiesInFront = enemies.some(e => e.position < this.target.position)
+    const hasEnemiesInFront = enemies.some(e => e.position <= this.target.position)
     this.fury = this.user.getEffect("Fury")
 
     let empoweredE = false
@@ -252,7 +252,7 @@ export class ComboDoRenekton extends Skill {
     for (const enemy of enemies) {
       if (enemy.position <= this.target.position) {
         const result = this.tryAttack(enemy, this.dashDamage)
-        if (empoweredE && result === attackResult.HIT && enemy.position < this.target.position) {
+        if (empoweredE && result === attackResult.HIT && enemy.position <= this.target.position) {
           enemy.applyEffect(new DefensePwrDown(this.defenseDown, 2))
         }
       }
