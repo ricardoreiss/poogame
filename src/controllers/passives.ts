@@ -42,7 +42,7 @@ export abstract class Passive {
 
   onSkillUsed(skill: action, slot: number): void {}
 
-  onReceveEffect(effect: Effect, potency: number, count: number): {potency: number, count: number} {
+  onReceiveEffect(effect: Effect, potency: number, count: number): {potency: number, count: number} {
     return { potency: potency, count: count }
   }
 

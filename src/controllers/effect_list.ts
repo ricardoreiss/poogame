@@ -422,3 +422,27 @@ export class Decepcao extends Effect {
     this.count = Math.max(this.count, newEffect.getCount())
   }
 }
+
+export class Iconico extends Effect {
+  constructor(potency: number, count: number) {
+    super("Icônico", potency, count)
+    this.description = "Consegue reduzir dano igual ao triplo da potência pelo custo de uma contagem do efeito" +
+    " Perde um de contagem por início de turno" + 
+    " Cada nova aplicação adiciona 1 de potência e de contagem"
+  }
+
+  override onTakeDamage(damage: number): number {
+    const finalDamage = damage - this.potency*3
+    this.modCount(-1)
+    return Math.max(0, finalDamage)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect) {
+    this.modPotency(1)
+    this.modCount(1)
+  }
+}

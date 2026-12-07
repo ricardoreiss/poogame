@@ -1,6 +1,6 @@
 import { character } from '../character'
 import { Passive, Effect } from '../passives'
-import { RageBait, Lascado, Esperanca, AttackPwrUp } from '../effect_list'
+import { RageBait, DefensePwrUp, Bind, Iconico } from '../effect_list'
 import { TargetType, attackResult } from '../types'
 import { Skill } from '../skill'
 
@@ -16,7 +16,7 @@ export class a_nao_mano_nao_e_possivel extends Passive {
     this.description = "Vinicius ignora o primeiro efeito que lhe é imposto e fica imune a ele por três turnos"
   }
 
-  override onReceveEffect(effect: Effect, potency: number, count: number): { potency: number, count: number } {
+  override onReceiveEffect(effect: Effect, potency: number, count: number): { potency: number, count: number } {
     if (this.immuneActive && effect.name === this.immuneName) {
       return { potency: 0, count: 0 }
     }
@@ -44,7 +44,7 @@ export class a_nao_mano_nao_e_possivel extends Passive {
 }
 
 export class Ce_e_burro extends Passive {
-  private allies: number = 3;
+  private allies: number = -1
 
   constructor() {
     super("Ce é burro?")
@@ -52,26 +52,28 @@ export class Ce_e_burro extends Passive {
   }
 
   override onRoundStart() {
+    if (!this.user.game) return
+
     const vivos = this.user.game.getAllies(this.user).length
-    if(vivos < allies) {
+    if(vivos < this.allies) {
       for (const allie of this.user.game.getAllies(this.user)) {
         const dPwr = allie.getEffect("DefensePwrUp")
         if (dPwr) {
           dPwr.modPotency(1)
-          dPwr.modPotency(1)
+          dPwr.modCount(1)
         }
         else{
           allie.applyEffect(new DefensePwrUp(1, 1))
         }
       }
     }
+    this.allies = this.user.game.getAllies(this.user).length
   }
-
 }
 
 // skills:
 export class TropecouMano extends Skill {
-  private amount: 
+  private amount: number = 10
 
   constructor() {
     super(
@@ -80,10 +82,13 @@ export class TropecouMano extends Skill {
       0,                   // chance
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
-      [1],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      [1],                  // targetPositions
+      TargetType.POSITIONS,  // targetType
+      "enemy",              //targetScope
+      1,                    //minTargets
+      1,                    //maxTargets
     )
-    this.description = "Vinicius causa um dano baixo e aplica Ragebait no primeiro oponente"
+    this.description = "Vinicius causa 10 de dano e aplica Ragebait no primeiro oponente"
   }
 
   Execute(): void {
@@ -91,14 +96,7 @@ export class TropecouMano extends Skill {
 
     const acertou = this.tryAttack(this.target, this.amount)
     if (acertou === attackResult.HIT) {
-      const ragebait = this.target.getEffect("RageBait")
-      if (ragebait) {
-        ragebait.modPotency(1)
-        ragebait.modCount(1)
-      }
-      else {
-        this.target.applyEffect(new RageBait(1, 1))
-      }
+      this.target.applyEffect(new RageBait(1, 1, this.user))
     }
   }
 }
@@ -112,35 +110,27 @@ export class NamoralCara extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "none",              //targetScope
+      0,                    //minTargets
+      0,                    //maxTargets
     )
-    this.description = "Ao repetir seu bordão, os aliados vizinhos de Vinícius recebem o efeito Icônico e tem seu próximo dano cortado pela metade (ou 25%, decidem ai)."
+    this.description = "Ao repetir seu bordão, os aliados vizinhos de Vinícius recebem o efeito Icônico e tem seu próximo dano reduzido em 6 pontos."
   }
 
   Execute(): void {
-    const position = this.user.position;
-    if (this.user.game.getAllies(this.user)[position]) {
-      const allie = this.user.game.getAllies(this.user)[position]
-      const iconico = allie.getEffect("Icônico")
-      if (iconico) {
-        iconico.modPotency(1)
-        iconico.modCount(1)
+    if (!this.user.isAlive()) return
+    if (!this.user.game) return
+
+    const allies = this.user.game.getAllies(this.user)
+      for (const ally of allies) {
+        if (ally.position === this.user.position + 1 && ally.isAlive()) {
+          ally.applyEffect(new Iconico(2, 1))
+        }
+        if (ally.position === this.user.position - 1 && ally.isAlive()) {
+          ally.applyEffect(new Iconico(2, 1))
+        }
       }
-      else {
-        allie.applyEffect(new Icônico(1, 1))
-      }
-    }
-    if (this.user.game.getAllies(this.user)[position-2]) {
-      const allie = this.user.game.getAllies(this.user)[position-2]
-      const iconico = allie.getEffect("Icônico")
-      if (iconico) {
-        iconico.modPotency(1)
-        iconico.modCount(1)
-      }
-      else {
-        allie.applyEffect(new Icônico(1, 1))
-      }
-    }
   }
 }
 
@@ -151,43 +141,25 @@ export class ConfiaNoPai extends Skill {
     super(
       "Confia no Pai",       // name
       0,                    // coins
-      50,                   // chance
+      40,                   // chance
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "enemy",              //targetScope
+      2,                    //minTargets
+      2,                    //maxTargets
     )
-    this.description = "Vinícius dá N de dano em 2 personagens, com 40% de chance de aplicar Bind."
+    this.description = "Vinícius dá 5 de dano em 2 personagens, com 40% de chance de aplicar Bind."
   }
 
   Execute(): void {
+    if(!this.user.isAlive()) return
     const hit1 = this.tryAttack(this.target, this.amount)
     if (hit1 === attackResult.HIT) {
       const chance = this.user.roll(1, 100)
-      if (chance > 60) {
-        const bind = this.target.getEffect("Bind")
-        if (bind) {
-          bind.modPotency(1)
-          bind.modCount(1)
-        }
-        else {
-          this.target.applyEffect(new Bind(1,1))
-        }
-      }
-    }
-
-    const hit2 = this.tryAttack(this.target, this.amount)
-    if (hit2 === attackResult.HIT) {
-      const chance = this.user.roll(1, 100)
-      if (chance > 60) {
-        const bind = this.target.getEffect("Bind")
-        if (bind) {
-          bind.modPotency(1)
-          bind.modPotency(1)
-        }
-        else {
-          this.target.applyEffect(new Bind(1,1))
-        }
+      if (chance <= this.chance) {
+        this.target.applyEffect(new Bind(1,1))
       }
     }
   }

@@ -403,16 +403,16 @@ export class character {
     }
   }
 
-  protected roll(min: number, max: number): number {
+  public roll(min: number, max: number): number {
     return Math.floor(Math.random() * (max - min + 1) + min);
   }
 
-  protected verifyChance(chance: number): boolean {
+  public verifyChance(chance: number): boolean {
     const roll = this.roll(1, 100);
     return roll <= chance;
   }
 
-  protected coinRoll(coins: number, chance: number): number {
+  public coinRoll(coins: number, chance: number): number {
     let count = 0;
     for (let i = 0; i < coins; i++) {
       if (this.verifyChance(chance)) {

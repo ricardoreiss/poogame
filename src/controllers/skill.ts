@@ -1,5 +1,11 @@
 import type { character } from './character'
-import { action, attackResult, TargetType } from "./types"
+import {
+  attackResult,
+  TargetType,
+  type ActionTargeting,
+  type TargetScope,
+  type action,
+} from "./types"
 
 export abstract class Skill implements action {
   public name: string;
@@ -9,6 +15,7 @@ export abstract class Skill implements action {
   public coins: number;
   public chance: number;
   public activate: number;
+  public targeting: ActionTargeting;
 
   protected usePositions: number[];
   protected targetPositions: number[];
@@ -21,7 +28,10 @@ export abstract class Skill implements action {
     activate: number = 1,
     usePositions: number[] = [1, 2, 3, 4],
     targetPositions: number[] = [1, 2, 3, 4],
-    targetType: string = TargetType.POSITIONS
+    targetType: string = TargetType.POSITIONS,
+    targetScope: TargetScope = "enemy",
+    minTargets: number = 1,
+    maxTargets: number = 1
   ) {
     this.name = name;
     this.coins = coins;
@@ -30,6 +40,14 @@ export abstract class Skill implements action {
     this.usePositions = usePositions;
     this.targetPositions = targetPositions;
     this.targetType = targetType;
+    this.targeting = {
+      scope: targetScope,
+      minTargets,
+      maxTargets,
+      usePositions: [...usePositions],
+      targetPositions: [...targetPositions],
+      targetType,
+    };
   }
 
   abstract Execute(): void;
@@ -83,16 +101,16 @@ export abstract class Skill implements action {
 
     baseDamage = this.user.executeBeforeHit(target, baseDamage)
 
-    const totalAtck = this.user.getAttackPwr() + bonusAttackPwr + this.user.getAttackBonus(target)
-    const totalDef = target.getDefensePwr() + target.getDefenseBonus(this.user)
-    const difference = totalAtck - totalDef
-    const pwrFactor = 1 + difference / (Math.abs(difference) + 25)
+    const totalAtck = this.user.getAttackPwr() + bonusAttackPwr + this.user.getAttackBonus(target);
+    const totalDef = target.getDefensePwr() + target.getDefenseBonus(this.user);
+    const difference = totalAtck - totalDef;
+    const pwrFactor = 1 + difference / (Math.abs(difference) + 25);
 
-    const finalDamage = Math.max(0, Math.floor(baseDamage * pwrFactor))
-    target.receiveDamage(finalDamage, this.user)
+    const finalDamage = Math.max(0, Math.floor(baseDamage * pwrFactor));
+    target.receiveDamage(finalDamage, this.user);
 
-    this.user.executeAfterHit(target, finalDamage)
+    this.user.executeAfterHit(target, finalDamage);
 
-    return attackResult.HIT
+    return attackResult.HIT;
   }
 }
