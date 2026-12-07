@@ -240,7 +240,7 @@ export class ComboDoRenekton extends Skill {
   }
  
   private dash(enemies: character[]): void {
-    const hasEnemiesInFront = enemies.some(e => e.position < this.target.position)
+    const hasEnemiesInFront = enemies.some(e => e.position <= this.target.position)
     this.fury = this.user.getEffect("Fury")
 
     let empoweredE = false
@@ -252,7 +252,7 @@ export class ComboDoRenekton extends Skill {
     for (const enemy of enemies) {
       if (enemy.position <= this.target.position) {
         const result = this.tryAttack(enemy, this.dashDamage)
-        if (empoweredE && result === attackResult.HIT && enemy.position < this.target.position) {
+        if (empoweredE && result === attackResult.HIT && enemy.position <= this.target.position) {
           enemy.applyEffect(new DefensePwrDown(this.defenseDown, 2))
         }
       }
