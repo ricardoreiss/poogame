@@ -45,7 +45,7 @@ export class Hacker extends Passive {
       hackeado.modPotency(1)
       hackeado.modCount(1)
     } else {
-      target.applyEffect(new Hackeado(1, 1))
+      target.applyEffect(new Hackeado(1, 2))
       }
   }
 }
@@ -80,7 +80,7 @@ export class GarotaProgramacao extends Skill {
     if (attackPower) {
       attackPower.modPotency(1)
     } else {
-      this.user.applyEffect(new AttackPwrUp(1, 1))
+      this.user.applyEffect(new AttackPwrUp(1, 2))
     }
   }
 }
@@ -173,7 +173,7 @@ export class OoTubarao extends Skill {
         brainrot.modPotency(1)
         brainrot.modCount(1)
       } else {
-        target.applyEffect(new Brainrot(1, 1))
+        target.applyEffect(new Brainrot(1, 2))
       }
     }
   }
