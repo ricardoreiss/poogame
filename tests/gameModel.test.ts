@@ -57,6 +57,26 @@ test('skipping after a death compacts the remaining team forward', () => {
   )
 })
 
+test('turn order is recalculated each round after a speed change', () => {
+  const session = GameModel.create([7], [3])
+
+  assert.ok(session)
+  gameIds.push(session.gameId)
+
+  const fasterFighter = session.characters.get(101)
+  const boostedFighter = session.characters.get(201)
+  assert.ok(fasterFighter)
+  assert.ok(boostedFighter)
+  assert.ok(fasterFighter.getSpeed() > boostedFighter.getSpeed())
+  assert.equal(session.engine.getTurnSequence()[0], fasterFighter)
+
+  boostedFighter.addSpeedSum(fasterFighter.getSpeed() - boostedFighter.getSpeed() + 1)
+  session.engine.nextTurn()
+  session.engine.nextTurn()
+
+  assert.equal(session.engine.getTurnSequence()[0], boostedFighter)
+})
+
 test('Fury bonuses are removed when its potency reaches zero', () => {
   const felipe = CharacterModel.createInstance(7, 701)
 

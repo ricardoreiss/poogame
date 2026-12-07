@@ -504,12 +504,15 @@ function App() {
     : undefined
   const playerOneAlive = game?.status.some((fighter) => fighter.playerId === 1 && fighter.vivo)
   const playerTwoAlive = game?.status.some((fighter) => fighter.playerId === 2 && fighter.vivo)
-  const winner =
+  const winnerPlayerId =
     game?.jogoEncerrado && playerOneAlive !== playerTwoAlive
       ? playerOneAlive
-        ? 'Equipe 1'
-        : 'Equipe 2'
+        ? 1
+        : 2
       : null
+  const winner = winnerPlayerId ? `Equipe ${winnerPlayerId}` : null
+  const winningTeam =
+    winnerPlayerId === 1 ? game?.player1 ?? [] : winnerPlayerId === 2 ? game?.player2 ?? [] : []
 
   function toggleCharacter(characterId: number, playerId: PlayerId) {
     setError(null)
@@ -773,7 +776,7 @@ function App() {
               <span>MODO LOCAL</span>
             </div>
           </>
-        ) : (
+        ) : game?.jogoEncerrado ? null : (
           <button
             className="pause-button"
             type="button"
@@ -792,6 +795,7 @@ function App() {
 
       {isPaused &&
         screen === 'battle' &&
+        !game?.jogoEncerrado &&
         createPortal(
           <div
             className="pause-overlay"
@@ -837,7 +841,7 @@ function App() {
           document.body
         )}
 
-      {hoveredBattleDetails && screen === 'battle' && !isPaused &&
+      {hoveredBattleDetails && screen === 'battle' && !isPaused && !game?.jogoEncerrado &&
         createPortal(
           <aside
             className={`battle-hover-details team-${hoveredBattleDetails.playerId} ${
@@ -1227,6 +1231,72 @@ function App() {
             </button>
           </div>
         </section>
+      ) : game?.jogoEncerrado ? createPortal(
+        <div className="pause-overlay victory-overlay">
+          <section
+            className="pause-modal victory-card"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="victory-title"
+          >
+            <img
+              className="victory-logo"
+              src="/arena-unifespers-logo.png?v=4"
+              alt="Arena Unifespers"
+            />
+            <p className="eyebrow">FIM DE PARTIDA</p>
+            <h2 id="victory-title">{winner ? `${winner} venceu!` : 'Partida encerrada'}</h2>
+            {winnerPlayerId !== null && winningTeam.length > 0 && (
+              <section className="victory-team" aria-label={`Time completo da ${winner}`}>
+                <p className="victory-team-heading">TIME VENCEDOR</p>
+                <ul className="victory-team-roster">
+                  {winningTeam.map((fighter) => {
+                    const character = characters.find((entry) => entry.name === fighter.nome)
+                    return (
+                      <li key={fighter.personagemId}>
+                        {character ? (
+                          <CharacterPortrait
+                            character={character}
+                            className="victory-team-portrait"
+                            animated={false}
+                          />
+                        ) : (
+                          <span className="victory-team-fallback" aria-hidden="true">
+                            {fighter.nome.slice(0, 1)}
+                          </span>
+                        )}
+                        <strong>{fighter.nome}</strong>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+            <p className="victory-description">
+              {winner ? 'Parabéns pela vitória!' : 'A partida terminou sem um vencedor.'}
+            </p>
+            {error && <div className="notice notice-error victory-notice" role="alert">{error}</div>}
+            <div className="victory-actions">
+              <button
+                className="button pause-resume"
+                type="button"
+                disabled={busy}
+                onClick={() => void restartCurrentGame()}
+              >
+                {busy ? 'REINICIANDO...' : 'Reiniciar partida'}
+              </button>
+              <button
+                className="button pause-restart"
+                type="button"
+                disabled={busy}
+                onClick={() => void endCurrentGame()}
+              >
+                Voltar ao menu
+              </button>
+            </div>
+          </section>
+        </div>,
+        document.body,
       ) : game ? (
         <section key="battle" className="selection-screen battle-selection-screen">
           {error && <div className="notice notice-error battle-notice" role="alert">{error}</div>}

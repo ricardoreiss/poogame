@@ -6318,6 +6318,134 @@ body,
   }
 }
 
+.victory-card {
+  width: min(100%, 720px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+}
+
+.victory-logo {
+  display: block;
+  width: min(300px, 72vw);
+  height: 104px;
+  margin: -6px auto 0;
+  object-fit: contain;
+}
+
+.victory-card .eyebrow {
+  justify-content: center;
+  margin: 0;
+  color: #fff3a2;
+}
+
+.victory-card h2 {
+  margin: 0 0 4px;
+  font-size: clamp(24px, 5vw, 36px);
+  text-align: center;
+}
+
+.victory-team {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.victory-team-heading {
+  margin: 0;
+  color: #fff3a2;
+  font-size: 11px;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+}
+
+.victory-team-roster {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.victory-team-roster li {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px;
+  border: 2px solid rgba(255, 243, 162, 0.55);
+  border-radius: 10px;
+  background: rgba(16, 17, 39, 0.55);
+}
+
+.victory-team-portrait,
+.victory-team-fallback {
+  display: grid;
+  width: clamp(54px, 8vw, 72px);
+  height: clamp(62px, 9vw, 80px);
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 3px solid #fff3a2;
+  border-radius: 7px;
+  background: #f3d9b2;
+  color: #371c42;
+  font-size: 24px;
+  font-weight: 1000;
+}
+
+.victory-team-portrait .character-frame {
+  object-fit: cover;
+  transform: scale(2.15);
+  transform-origin: 50% 19%;
+}
+
+.victory-team-roster li strong {
+  color: #fff;
+  font-size: clamp(10px, 1.8vw, 13px);
+  overflow-wrap: anywhere;
+}
+
+.victory-description {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 13px;
+}
+
+.victory-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.victory-actions .button {
+  min-height: 50px;
+}
+
+.victory-notice {
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .victory-card {
+    padding: 20px 16px;
+  }
+
+  .victory-logo {
+    width: min(240px, 76vw);
+    height: 82px;
+  }
+
+  .victory-team-roster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .victory-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
 .battle-corner-actions {
   position: absolute;
   z-index: 30;

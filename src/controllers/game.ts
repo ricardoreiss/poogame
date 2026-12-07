@@ -8,7 +8,6 @@ import type { ActionTargeting } from "./types"
     private currentTurn: number = 0
     
     private turnOrder: character[] = []
-    private turnOrderInitialized = false
     private actionsByCharacter = new Map<number, number[]>()
 
     public addCharacterTeam1(character: character): void {
@@ -79,8 +78,6 @@ import type { ActionTargeting } from "./types"
     }
 
     private organizeOrder(): void {
-        if (this.turnOrderInitialized) return
-
         const fighters = [...this.team1, ...this.team2].filter(
             (c): c is character => c !== null && c.isAlive()
         )
@@ -104,8 +101,6 @@ import type { ActionTargeting } from "./types"
 
             this.turnOrder.push(...group)
         }
-
-        this.turnOrderInitialized = true
     }
 
     private chooseActionsForCharacter(fighter: character): number[] {
