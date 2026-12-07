@@ -39,7 +39,7 @@ export class Hacker extends Passive {
     if (target.isAlive() && damageInflicted > 0) {
       const roll = this.user.roll(1, 100)
       if (roll <= this.chance) {
-        target.applyEffect(new Hackeado(1, 1))
+        target.applyEffect(new Hackeado(1, 2))
       }
     }
   }
@@ -70,7 +70,7 @@ export class GarotaProgramacao extends Skill {
       for (const effect of [...this.target.listEffects()]) {
           this.target.removeEffect(effect.name)
         }
-      this.user.applyEffect(new AttackPwrUp(1, 1))
+      this.user.applyEffect(new AttackPwrUp(1, 2))
     }
   }
 }
@@ -148,7 +148,7 @@ export class OoTubarao extends Skill {
     const t1 = this.tryAttack(this.target, this.amount1)
     if (t1 === attackResult.HIT) {
       if (this.user.verifyChance(this.chance)) {
-        this.target.applyEffect(new Brainrot(1, 1))
+        this.target.applyEffect(new Brainrot(1, 2))
       }
 
       const target2 = this.target.game.getAllies(this.target)[this.target.position]
@@ -156,7 +156,7 @@ export class OoTubarao extends Skill {
         const t2 = this.tryAttack(target2, this.amount2)
         if (t2 === attackResult.HIT) {
           if (this.user.verifyChance(this.chance)) {
-            target2.applyEffect(new Brainrot(1, 1))
+            target2.applyEffect(new Brainrot(1, 2))
           }
         }
       }
@@ -166,7 +166,7 @@ export class OoTubarao extends Skill {
         const t3 = this.tryAttack(target3, this.amount2)
         if (t3 === attackResult.HIT) {
           if (this.user.verifyChance(this.chance)) {
-            target3.applyEffect(new Brainrot(1, 1))
+            target3.applyEffect(new Brainrot(1, 2))
           }
         }
       }
