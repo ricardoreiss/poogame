@@ -50,6 +50,7 @@ export class ODesbravador extends Passive {
 export class TodoMundoPodeVestirAMascara extends Passive {
   private lastSkill: action | null = null
   private bonusNextSkillDamage: boolean = false
+  private ammount: number = 10
 
   constructor() {
     super("Todo mundo pode vestir a Mascara")
@@ -70,7 +71,7 @@ export class TodoMundoPodeVestirAMascara extends Passive {
     if (!this.bonusNextSkillDamage) return
     if (!this.lastSkill) return
 
-    target.receiveDamage(3, this.user)
+    target.receiveDamage(ammout, this.user)
     this.bonusNextSkillDamage = false
   }
 
@@ -100,8 +101,8 @@ export class TodoMundoPodeVestirAMascara extends Passive {
 
 // skills:
 export class Cambiar extends Skill {
-  private allyHeal: number = 10
-  private userHeal: number = 5
+  private allyHeal: number = 20
+  private userHeal: number = 15
 
   constructor() {
     super(
