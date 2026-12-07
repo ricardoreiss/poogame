@@ -60,10 +60,16 @@ import type { ActionTargeting } from "./types"
     }
 
     public removeDeadChar(): void {
-        this.team1 = this.team1.map(char => (char && char.isAlive()) ? char : null);
-        this.team2 = this.team2.map(char => (char && char.isAlive()) ? char : null);
-        this.updatePositions(this.team1)
-        this.updatePositions(this.team2)
+        this.team1 = this.compactTeam(this.team1)
+        this.team2 = this.compactTeam(this.team2)
+    }
+
+    private compactTeam(team: (character | null)[]): (character | null)[] {
+        const survivors = team.filter(
+            (fighter): fighter is character => fighter !== null && fighter.isAlive()
+        )
+        this.updatePositions(survivors)
+        return [...survivors, ...Array<null>(team.length - survivors.length).fill(null)]
     }
 
     private updatePositions(team: (character | null)[]): void {

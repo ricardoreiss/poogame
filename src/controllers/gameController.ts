@@ -24,11 +24,23 @@ function isCharacterIdList(value: unknown): value is number[] {
   )
 }
 
+const GAME_NOT_FOUND_ERROR = 'Partida não encontrada ou já encerrada.'
+
+function getGameSession(req: Request, res: Response): GameSession | undefined {
+  const gameId = req.params.gameId
+  const session = typeof gameId === 'string' ? GameModel.getById(gameId) : undefined
+  if (!session) {
+    res.status(404).json({ error: GAME_NOT_FOUND_ERROR })
+  }
+  return session
+}
+
 function getSnapshot(session: GameSession) {
   const allCharacters = [...session.characters.values()]
   const currentCharacter = session.engine.getCurrentCharacter()
   const turnSequence = session.engine
     .getTurnSequence()
+    .filter((fighter) => fighter.isAlive())
     .map((fighter) => ({
       playerId: fighter.getTeam(),
       personagemId: fighter.id,
@@ -67,6 +79,7 @@ function getSnapshot(session: GameSession) {
   }))
 
   return {
+    gameId: session.gameId,
     rodada: session.engine.getRoundNumber(),
     jogadorAtual: currentCharacter
       ? {
@@ -134,12 +147,9 @@ export const GameController = {
     res.status(201).json(getSnapshot(session))
   },
 
-  startNextRound(_req: Request, res: Response): void {
-    const session = GameModel.getActive()
-    if (!session) {
-      res.status(404).json({ error: 'Nenhuma partida foi iniciada.' })
-      return
-    }
+  skipTurn(req: Request, res: Response): void {
+    const session = getGameSession(req, res)
+    if (!session) return
 
     if (session.engine.isGameOver()) {
       res.status(409).json({ error: 'A partida já terminou.' })
@@ -150,22 +160,17 @@ export const GameController = {
     res.json(getSnapshot(session))
   },
 
-  endGame(_req: Request, res: Response): void {
-    if (!GameModel.getActive()) {
-      res.status(404).json({ error: 'Nenhuma partida foi iniciada.' })
-      return
-    }
+  endGame(req: Request, res: Response): void {
+    const session = getGameSession(req, res)
+    if (!session) return
 
-    GameModel.end()
+    GameModel.end(session.gameId)
     res.json({ message: 'A partida foi encerrada.' })
   },
 
   performAction(req: Request, res: Response): void {
-    const session = GameModel.getActive()
-    if (!session) {
-      res.status(404).json({ error: 'Nenhuma partida foi iniciada.' })
-      return
-    }
+    const session = getGameSession(req, res)
+    if (!session) return
 
     if (session.engine.isGameOver()) {
       res.status(409).json({ error: 'A partida já terminou.' })
@@ -273,6 +278,8 @@ export const GameController = {
 
     if (!session.engine.isGameOver()) {
       session.engine.nextTurn()
+    } else {
+      session.engine.removeDeadChar()
     }
 
     res.json({ acao: actionName, ...getSnapshot(session) })

@@ -104,6 +104,7 @@ interface CharacterActionChoices {
 }
 
 interface GameState {
+  gameId: string
   rodada: number
   jogadorAtual: TurnCharacter | null
   player1: PlayerCharacter[]
@@ -124,7 +125,7 @@ interface CharacterPortraitProps {
 
 const TEAM_SIZE = 4
 const FRAME_COUNT = 5
-const NO_ACTIVE_GAME_ERROR = 'Nenhuma partida foi iniciada.'
+const NO_ACTIVE_GAME_ERROR = 'Partida não encontrada ou já encerrada.'
 const iconFiles = {
   Ativas: [
     'A mimir Ronca',
@@ -603,7 +604,7 @@ function App() {
     setError(null)
     try {
       const updatedGame = await requestApi<GameState>(
-        `/acao/${encodeURIComponent(selectedAbility)}`,
+        `/jogo/${encodeURIComponent(game.gameId)}/acao/${encodeURIComponent(selectedAbility)}`,
         {
           method: 'POST',
           body: JSON.stringify({
@@ -623,11 +624,16 @@ function App() {
     }
   }
 
-  async function advanceTurn() {
+  async function skipTurn() {
+    if (!game) return
+
     setBusy(true)
     setError(null)
     try {
-      const nextState = await requestApi<GameState>('/novarodada')
+      const nextState = await requestApi<GameState>(
+        `/jogo/${encodeURIComponent(game.gameId)}/turno/pular`,
+        { method: 'POST' },
+      )
       updateGameState(nextState)
       setSelectedAbility(null)
       setSelectedTargets([])
@@ -680,10 +686,15 @@ function App() {
   }
 
   async function endCurrentGame() {
+    if (!game) return
+
     setBusy(true)
     setError(null)
     try {
-      await requestApi<{ message: string }>('/jogo/encerrar', { method: 'POST' })
+      await requestApi<{ message: string }>(
+        `/jogo/${encodeURIComponent(game.gameId)}/encerrar`,
+        { method: 'POST' },
+      )
       startNewGame()
     } catch (requestError) {
       handleGameRequestError(requestError)
@@ -1217,7 +1228,7 @@ function App() {
           <div className="versus-select battle-versus" aria-label="Arena de combate">
             {([1, 2] as const).map((playerId) => {
               const teamFighters = game.status
-                .filter((fighter) => fighter.playerId === playerId)
+                .filter((fighter) => fighter.playerId === playerId && fighter.vivo)
                 .sort((first, second) => first.posicao - second.posicao)
 
               return (
@@ -1544,7 +1555,7 @@ function App() {
               }`}
               type="button"
               disabled={!currentActor || busy || game.jogoEncerrado}
-              onClick={() => void advanceTurn()}
+              onClick={() => void skipTurn()}
             >
               {busy ? 'AGUARDE...' : 'PULAR'}
             </button>

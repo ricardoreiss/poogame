@@ -5,8 +5,8 @@ const router = Router()
 
 router.get('/personagens', GameController.getCharacters)
 router.post('/jogo', GameController.createGame)
-router.get('/novarodada', GameController.startNextRound)
-router.post('/jogo/encerrar', GameController.endGame)
-router.post('/acao/:id', GameController.performAction)
+router.post('/jogo/:gameId/turno/pular', GameController.skipTurn)
+router.post('/jogo/:gameId/encerrar', GameController.endGame)
+router.post('/jogo/:gameId/acao/:id', GameController.performAction)
 
 export default router

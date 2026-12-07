@@ -187,7 +187,7 @@ npm start
 
 ## 🎮 API do jogo
 
-As rotas do jogo usam o prefixo `/api`. A partida fica em memória e há uma partida ativa por processo.
+As rotas do jogo usam o prefixo `/api`. As partidas ficam em memória e cada uma recebe um `gameId` exclusivo; as ações e operações de turno usam esse ID para manter as sessões isoladas.
 
 ### `GET /api/personagens`
 
@@ -195,7 +195,7 @@ Retorna o elenco de Théo, Gabriel, Lukinhas, Evelyn, Vinicius e Ricardo, com at
 
 ### `POST /api/jogo`
 
-Inicia ou substitui a partida ativa. Cada equipe deve conter de um a quatro IDs únicos do catálogo; as equipes podem escolher o mesmo personagem.
+Cria uma nova partida independente. Cada equipe deve conter de um a quatro IDs únicos do catálogo; as equipes podem escolher o mesmo personagem.
 
 ```json
 {
@@ -204,13 +204,13 @@ Inicia ou substitui a partida ativa. Cada equipe deve conter de um a quatro IDs 
 }
 ```
 
-A resposta inclui as habilidades de cada personagem, a ordem de turnos, o personagem atual e o estado de todos os personagens. Os IDs retornados no estado são os IDs das instâncias na partida e devem ser usados nas ações.
+A resposta inclui `gameId`, as habilidades de cada personagem, a ordem de turnos, o personagem atual e o estado de todos os personagens. Use `gameId` nas rotas da partida; os IDs dos personagens retornados no estado são IDs de instâncias e devem ser usados como alvos.
 
-### `GET /api/novarodada`
+### `POST /api/jogo/:gameId/turno/pular`
 
-Avança para o próximo personagem na ordem de turnos. Ao terminar a sequência, inicia a rodada seguinte e retorna o novo estado.
+Pula o turno atual e avança para o próximo personagem vivo. Ao terminar a sequência, inicia a rodada seguinte e retorna o novo estado.
 
-### `POST /api/acao/:id`
+### `POST /api/jogo/:gameId/acao/:id`
 
 `:id` é o nome exato da habilidade retornado pelo catálogo, como `Théo do Ônibus`. Somente o personagem do turno atual pode agir; os alvos válidos dependem da habilidade e podem ser aliados, inimigos ou nenhum.
 
@@ -223,6 +223,10 @@ Avança para o próximo personagem na ordem de turnos. Ao terminar a sequência,
 ```
 
 Para habilidades sem alvo, envie `"alvos": []`. A API valida a quantidade e as posições permitidas para cada habilidade.
+
+### `POST /api/jogo/:gameId/encerrar`
+
+Encerra somente a partida indicada por `gameId`. IDs inexistentes ou encerrados retornam `404`.
 
 ## Publicar gratuitamente
 
