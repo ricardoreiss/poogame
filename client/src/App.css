@@ -5765,6 +5765,13 @@ body,
   white-space: nowrap;
 }
 
+@media (min-width: 761px) and (min-height: 701px) and (max-height: 950px) {
+  .battle-command-row {
+    /* Return this space to the arena so its fighters align with the selection preview. */
+    margin-top: clamp(62px, calc(20vh - 91px), 128px);
+  }
+}
+
 .battle-command-button {
   min-height: 40px;
   padding: 8px 24px;
