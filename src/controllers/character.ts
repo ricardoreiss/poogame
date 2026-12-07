@@ -11,6 +11,7 @@ export class character {
 
   private hpCurrent: number;
   private hpMax: number;
+  private turnCount = 0;
 
   private baseAttackPwr: number;
   private baseDefensePwr: number;
@@ -199,10 +200,15 @@ export class character {
 
   public startTurn(): void {
     if (!this.isAlive()) return;
+    this.turnCount++
     for (const passive of [...this.passives]) {
       if (!this.passives.includes(passive)) continue;
       passive.onTurnStart();
     }
+  }
+
+  public getTurn(): number {
+    return this.turnCount
   }
 
   public startRound(): void {
@@ -268,6 +274,13 @@ export class character {
       }
     }
     return undefined;
+  }
+
+  public notifyEffectModified(effect: Effect): void {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue
+      passive.onEffectModified(effect)
+    }
   }
 
   public getActiveEffects(): {

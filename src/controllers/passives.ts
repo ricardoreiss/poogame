@@ -102,28 +102,22 @@ export abstract class Effect extends Passive {
 
   public modPotency(amount: number): void {
     this.potency += amount;
+    if (!this.user) return;
     if (this.potency <= 0) {
       this.user.removeEffect(this.name);
+      return;
     }
-    if (!this.user) return;
-    for (const passive of [...this.user.passives]) {
-      if (this.user.passives.includes(passive)) {
-        passive.onEffectModified(this);
-      }
-    }
+    this.user.notifyEffectModified(this);
   }
 
   public modCount(amount: number): void {
     this.count += amount;
+    if (!this.user) return;
     if (this.count <= 0) {
       this.user.removeEffect(this.name);
+      return;
     }
-    if (!this.user) return;
-    for (const passive of [...this.user.passives]) {
-      if (this.user.passives.includes(passive)) {
-        passive.onEffectModified(this);
-      }
-    }
+    this.user.notifyEffectModified(this);
   }
 
   public stack(newEffect: Effect): void {

@@ -71,7 +71,7 @@ export class TodoMundoPodeVestirAMascara extends Passive {
     if (!this.bonusNextSkillDamage) return
     if (!this.lastSkill) return
 
-    target.receiveDamage(ammout, this.user)
+    target.receiveDamage(this.ammount, this.user)
     this.bonusNextSkillDamage = false
   }
 

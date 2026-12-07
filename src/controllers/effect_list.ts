@@ -294,6 +294,43 @@ export class AttackPwrUp extends Effect {
   }
 }
 
+export class AttackPwrDown extends Effect {
+  constructor(potency: number, count: number) {
+    super("AttackPwrDown", potency, count)
+    this.description =
+      "Diminui seu Attack Power em um valor igual à potência do efeito. " +
+      "Perde 1 de contagem todo início de turno. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override onApply(): void {
+    this.user.addAttackSum(-this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addAttackSum(this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addAttackSum(-difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
 export class Haste extends Effect {
   constructor(potency: number, count: number) {
     super("Haste", potency, count)
@@ -448,7 +485,7 @@ export class Iconico extends Effect {
 }
 
 export class Fury extends Effect {
-  private static readonly MAX_POTENCY = 15
+  public static readonly MAX_POTENCY = 15
 
   constructor(potency: number, count: number) {
     super("Fury", Math.min(potency, Fury.MAX_POTENCY), count)
@@ -466,15 +503,22 @@ export class Fury extends Effect {
 
   override modPotency(amount: number): void {
     const previousPotency = this.potency
-    const modAmount = Math.min(amount, Fury.MAX_POTENCY - this.potency)
+    const newPotency = Math.max(
+      0,
+      Math.min(Fury.MAX_POTENCY, this.potency + amount),
+    )
+    const modAmount = newPotency - previousPotency
 
     if (modAmount === 0) return
 
+    if (newPotency === 0) {
+      this.user.addAttackSum(-previousPotency)
+    }
+
     super.modPotency(modAmount)
 
-    if (this.potency > 0) {
-      const realDiff = this.potency - previousPotency
-      this.user.addAttackSum(realDiff)
+    if (newPotency > 0) {
+      this.user.addAttackSum(modAmount)
     }
   }
 

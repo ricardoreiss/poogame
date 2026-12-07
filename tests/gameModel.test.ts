@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
+import { AttackPwrDown, Fury } from '../src/controllers/effect_list'
+import { CharacterModel } from '../src/models/characterModel'
 import { GameModel } from '../src/models/gameModel'
 
 const gameIds: string[] = []
@@ -53,4 +55,34 @@ test('skipping after a death compacts the remaining team forward', () => {
     session.engine.getTeam1().map((fighter) => fighter.id),
     [102, 103],
   )
+})
+
+test('Fury bonuses are removed when its potency reaches zero', () => {
+  const felipe = CharacterModel.createInstance(7, 701)
+
+  assert.ok(felipe)
+  felipe.applyEffect(new Fury(20, 2))
+  assert.equal(felipe.getAttackPwr(), 25)
+  assert.equal(felipe.getDefensePwr(), 17)
+
+  const fury = felipe.getEffect('Fury')
+  assert.ok(fury)
+  fury.modPotency(-15)
+
+  assert.equal(felipe.getAttackPwr(), 10)
+  assert.equal(felipe.getDefensePwr(), 10)
+  assert.equal(felipe.getEffect('Fury'), undefined)
+})
+
+test('AttackPwrDown restores attack power when its duration expires', () => {
+  const felipe = CharacterModel.createInstance(7, 702)
+
+  assert.ok(felipe)
+  felipe.applyEffect(new AttackPwrDown(8, 1))
+  assert.equal(felipe.getAttackPwr(), 2)
+
+  felipe.startTurn()
+
+  assert.equal(felipe.getAttackPwr(), 10)
+  assert.equal(felipe.getEffect('AttackPwrDown'), undefined)
 })

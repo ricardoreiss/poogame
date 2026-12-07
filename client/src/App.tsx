@@ -196,6 +196,8 @@ function getIconPath(category: IconCategory, name: string): string | undefined {
       ? 'Speed'
       : category === 'Efeitos' && name === 'Bind'
         ? 'Slow'
+        : category === 'Efeitos' && name === 'Fury'
+          ? 'Attack PWR Up'
         : name
   const filename = iconFiles[category].find(
     (candidate) => normalizeAssetName(candidate) === normalizeAssetName(assetName),

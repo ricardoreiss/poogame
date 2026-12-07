@@ -12,7 +12,7 @@ export class MestreRagebaiter extends Passive {
       "Ao atacar um inimigo com RageBait, adiciona 2 de contagem ao RageBait dele."
   }
 
-  override afterHit(target: character, damageInflicted: number): void {
+  override afterHit(target: character, _damageInflicted: number): void {
     const rageBait = target.getEffect("RageBait")
     if (rageBait) {
       rageBait.modCount(2)
@@ -30,7 +30,8 @@ export class MainRenekton extends Passive {
   }
 
   private updateDefenseBonus(furyPotency: number): void {
-    const newBonus = Math.floor(Math.max(0, furyPotency) / 2);
+    const boundedPotency = Math.min(Fury.MAX_POTENCY, Math.max(0, furyPotency))
+    const newBonus = Math.floor(boundedPotency / 2)
 
     if (newBonus === this.currentDefenseBonus) return;
 
@@ -73,7 +74,6 @@ export class MainRenekton extends Passive {
 export class DeixaQueEuBalanceio extends Skill {
   private potency: number = 8
   private lastTarget?: character
-  private effectChance: number = 25
   private lastTurn: number = 0
 
   constructor() {
@@ -102,17 +102,19 @@ export class DeixaQueEuBalanceio extends Skill {
       return
     }
 
-    if (this.user.verifyChance(this.effectChance)) {
-      this.target.applyEffect(new AttackPwrUp(this.potency, 2))
-    }
-    if (this.user.verifyChance(this.effectChance)) {
-      this.target.applyEffect(new AttackPwrDown(this.potency, 2))
-    }
-    if (this.user.verifyChance(this.effectChance)) {
-      this.target.applyEffect(new DefensePwrUp(this.potency, 2))
-    }
-    if (this.user.verifyChance(this.effectChance)) {
-      this.target.applyEffect(new DefensePwrDown(this.potency, 2))
+    switch (this.user.roll(1, 4)) {
+      case 1:
+        this.target.applyEffect(new AttackPwrUp(this.potency, 2))
+        break
+      case 2:
+        this.target.applyEffect(new AttackPwrDown(this.potency, 2))
+        break
+      case 3:
+        this.target.applyEffect(new DefensePwrUp(this.potency, 2))
+        break
+      case 4:
+        this.target.applyEffect(new DefensePwrDown(this.potency, 2))
+        break
     }
 
     this.lastTarget = this.target
@@ -194,7 +196,9 @@ export class ComboDoRenekton extends Skill {
  
   Execute(): void {
     if (!this.canUse()) return
-    const enemies = this.user.game.getEnemies(this.user)
+    const game = this.user.game
+    if (!game) return
+    const enemies = game.getEnemies(this.user)
  
     this.dash(enemies)
  
@@ -257,8 +261,6 @@ export class ComboDoRenekton extends Skill {
 }
 
 export class Felipe extends character {
-  private turn: number = 0
-
   constructor(id: number) {
     super(
       "Felipe", // name
@@ -271,14 +273,5 @@ export class Felipe extends character {
       [new DeixaQueEuBalanceio(), new Indigena(), new ComboDoRenekton()], // skills
       [new MestreRagebaiter(), new MainRenekton()]                     // passives
     )
-  }
-
-  override startTurn(): void {
-    this.turn = this.turn + 1
-    super.startTurn()
-  }
-
-  public getTurn(): number {
-    return this.turn
   }
 }
