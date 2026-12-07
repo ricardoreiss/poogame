@@ -81,7 +81,7 @@ export class TropecouMano extends Skill {
       1,                    //minTargets
       1,                    //maxTargets
     )
-    this.description = "Vinicius causa 10 de dano e aplica Ragebait no primeiro oponente"
+    this.description = "Vinicius causa 10 de dano e aplica Ragebait (potencia 10, quantia 2) no primeiro oponente"
   }
 
   Execute(): void {
@@ -89,7 +89,7 @@ export class TropecouMano extends Skill {
 
     const acertou = this.tryAttack(this.target, this.amount)
     if (acertou === attackResult.HIT) {
-      this.target.applyEffect(new RageBait(1, 1, this.user))
+      this.target.applyEffect(new RageBait(10, 2, this.user))
     }
   }
 }
