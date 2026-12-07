@@ -14,15 +14,10 @@ export class Energetico extends Passive {
     this.description = "Os ataques da Evelyn causam um adicional de 10 de dano, mas ela perde 5 de vida depois de toda ação utilizada"
   }
 
-  override onSkillUsed(skill: action, slot: number) {
-    if(!(skill instanceof GarotaProgramacao)) {
-      this.user.receiveDamage(this.damage)
-    }
-  }
-
   override afterHit(target: character, damageInflicted: number) {
     if (target.isAlive() && damageInflicted > 0) {
       target.receiveDamage(this.bonusDamage)
+      this.user.receiveDamage(this.damage)
     }
   }
 }
