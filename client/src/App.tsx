@@ -121,6 +121,7 @@ interface CharacterPortraitProps {
   character: Character
   className?: string
   animated?: boolean
+  fullBody?: boolean
 }
 
 const TEAM_SIZE = 4
@@ -314,13 +315,17 @@ function CharacterPortrait({
   character,
   className = '',
   animated = true,
+  fullBody = false,
 }: CharacterPortraitProps) {
   const [unavailableSpritePath, setUnavailableSpritePath] = useState<string | null>(null)
+  const spritePath = fullBody
+    ? character.spritePath.replace('/personagens-frames/', '/personagens/')
+    : character.spritePath
   const filePrefix = character.name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-  const showFallback = unavailableSpritePath === character.spritePath
+  const showFallback = unavailableSpritePath === spritePath
 
   return (
     <span
@@ -338,11 +343,11 @@ function CharacterPortrait({
           return (
             <img
               className={`character-frame character-frame-${index + 1}`}
-              src={`${character.spritePath}/${filePrefix}_${frameNumber}.png`}
+              src={`${spritePath}/${filePrefix}_${frameNumber}.png`}
               alt=""
               aria-hidden="true"
               draggable={false}
-              onError={() => setUnavailableSpritePath(character.spritePath)}
+              onError={() => setUnavailableSpritePath(spritePath)}
               key={frameNumber}
             />
           )
@@ -1243,73 +1248,8 @@ function App() {
             </button>
           </div>
         </section>
-      ) : game?.jogoEncerrado ? createPortal(
-        <div className="pause-overlay victory-overlay">
-          <section
-            className="pause-modal victory-card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="victory-title"
-          >
-            <img
-              className="victory-logo"
-              src="/arena-unifespers-logo.png?v=4"
-              alt="Arena Unifespers"
-            />
-            <p className="eyebrow">FIM DE PARTIDA</p>
-            <h2 id="victory-title">{winner ? `${winner} venceu!` : 'Partida encerrada'}</h2>
-            {winnerPlayerId !== null && winningTeam.length > 0 && (
-              <section className="victory-team" aria-label={`Time completo da ${winner}`}>
-                <p className="victory-team-heading">TIME VENCEDOR</p>
-                <ul className="victory-team-roster">
-                  {winningTeam.map((fighter) => {
-                    const character = characters.find((entry) => entry.name === fighter.nome)
-                    return (
-                      <li key={fighter.personagemId}>
-                        {character ? (
-                          <CharacterPortrait
-                            character={character}
-                            className="victory-team-portrait"
-                            animated={false}
-                          />
-                        ) : (
-                          <span className="victory-team-fallback" aria-hidden="true">
-                            {fighter.nome.slice(0, 1)}
-                          </span>
-                        )}
-                        <strong>{fighter.nome}</strong>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-            )}
-            <p className="victory-description">
-              {winner ? 'Parabéns pela vitória!' : 'A partida terminou sem um vencedor.'}
-            </p>
-            {error && <div className="notice notice-error victory-notice" role="alert">{error}</div>}
-            <div className="victory-actions">
-              <button
-                className="button pause-resume"
-                type="button"
-                disabled={busy}
-                onClick={() => void restartCurrentGame()}
-              >
-                {busy ? 'REINICIANDO...' : 'Reiniciar partida'}
-              </button>
-              <button
-                className="button pause-restart"
-                type="button"
-                disabled={busy}
-                onClick={() => void endCurrentGame()}
-              >
-                Voltar ao menu
-              </button>
-            </div>
-          </section>
-        </div>,
-        document.body,
       ) : game ? (
+        <>
         <section key="battle" className="selection-screen battle-selection-screen">
           {error && <div className="notice notice-error battle-notice" role="alert">{error}</div>}
           {game.jogoEncerrado && (
@@ -1673,6 +1613,75 @@ function App() {
             </button>
           </div>
         </section>
+        {game.jogoEncerrado && createPortal(
+          <div className="pause-overlay victory-overlay">
+            <section
+              className="pause-modal victory-card"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="victory-title"
+            >
+              <img
+                className="victory-logo"
+                src="/arena-unifespers-logo.png?v=4"
+                alt="Arena Unifespers"
+              />
+              <p className="eyebrow">FIM DE PARTIDA</p>
+              <h2 id="victory-title">{winner ? `${winner} venceu!` : 'Partida encerrada'}</h2>
+              {winnerPlayerId !== null && winningTeam.length > 0 && (
+                <section className="victory-team" aria-label={`Time completo da ${winner}`}>
+                  <p className="victory-team-heading">TIME VENCEDOR</p>
+                  <ul className="victory-team-roster">
+                    {winningTeam.map((fighter) => {
+                      const character = characters.find((entry) => entry.name === fighter.nome)
+                      return (
+                        <li key={fighter.personagemId}>
+                          {character ? (
+                            <CharacterPortrait
+                              character={character}
+                              className="victory-team-portrait"
+                              animated
+                              fullBody
+                            />
+                          ) : (
+                            <span className="victory-team-fallback" aria-hidden="true">
+                              {fighter.nome.slice(0, 1)}
+                            </span>
+                          )}
+                          <strong>{fighter.nome}</strong>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </section>
+              )}
+              <p className="victory-description">
+                {winner ? 'Parabéns pela vitória!' : 'A partida terminou sem um vencedor.'}
+              </p>
+              {error && <div className="notice notice-error victory-notice" role="alert">{error}</div>}
+              <div className="victory-actions">
+                <button
+                  className="button pause-resume"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void restartCurrentGame()}
+                >
+                  {busy ? 'REINICIANDO...' : 'Reiniciar partida'}
+                </button>
+                <button
+                  className="button pause-restart"
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void endCurrentGame()}
+                >
+                  Voltar ao menu
+                </button>
+              </div>
+            </section>
+          </div>,
+          document.body,
+        )}
+        </>
       ) : null}
     </main>
   )

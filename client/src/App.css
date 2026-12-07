@@ -6318,6 +6318,11 @@ body,
   }
 }
 
+.victory-overlay {
+  background: rgba(8, 10, 22, 0.55);
+  backdrop-filter: blur(1px);
+}
+
 .victory-card {
   width: min(100%, 720px);
   max-height: calc(100dvh - 36px);
@@ -6382,23 +6387,21 @@ body,
 .victory-team-portrait,
 .victory-team-fallback {
   display: grid;
-  width: clamp(54px, 8vw, 72px);
-  height: clamp(62px, 9vw, 80px);
+  width: clamp(78px, 11vw, 112px);
+  height: clamp(100px, 14vw, 132px);
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
-  border: 3px solid #fff3a2;
-  border-radius: 7px;
-  background: #f3d9b2;
+  border-radius: 8px;
+  background: transparent;
   color: #371c42;
   font-size: 24px;
   font-weight: 1000;
 }
 
 .victory-team-portrait .character-frame {
-  object-fit: cover;
-  transform: scale(2.15);
-  transform-origin: 50% 19%;
+  object-fit: contain;
+  transform: none;
 }
 
 .victory-team-roster li strong {
