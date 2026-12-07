@@ -46,6 +46,8 @@ export abstract class Passive {
     return { potency: potency, count: count }
   }
 
+  onRemoveEffect(_effect: Effect): void {}
+
   attackBonus(_target: character): number {
     return 0;
   }
