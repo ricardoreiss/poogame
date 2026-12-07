@@ -136,8 +136,9 @@ const iconFiles = {
     'Copo dágua GOAT',
     'Fêi cê tem que entender',
     'Garota Programação',
-    'Imprimindo Camiseta',
+    'Imprimindo camiseta',
     'Namoral cara',
+    'Olha esse Vídeo',
     'O Theo Trivago',
     'Ó o Tubarão',
     'Théo do Ônibus',
@@ -156,6 +157,7 @@ const iconFiles = {
     'Ham Burger',
     'I love Stacking',
     'Indiano Guerreiro',
+    'Mestre Ragebaiter',
     'Perdi',
     'O Desbravador',
     'Todo mundo pode vestir a máscara',
@@ -164,6 +166,7 @@ const iconFiles = {
     'Attack PWR Down',
     'Attack PWR Up',
     'Brainrot',
+    'Decepção',
     'Defense PWR Down',
     'Defense PWR Up',
     'Esperança',
@@ -171,6 +174,7 @@ const iconFiles = {
     'Hackeado',
     'Icônico',
     'Lascado',
+    'Mente Lisa',
     'Ragebait',
     'Slow',
     'Speed',
@@ -181,6 +185,10 @@ const customAbilityIcons: Record<string, string> = {
   'Deixa que eu balanceio': 'felipe-balanceio.svg',
   'Indígena': 'felipe-indigena.svg',
   'Combo Do Renekton': 'felipe-combo.svg',
+}
+const customPassiveIcons: Record<string, string> = {
+  'Individuo Imovel': 'Objeto imóvel.png',
+  'Main Renekton': 'Main Renekon.png',
 }
 
 function getSelectedCount(selection: (number | null)[]): number {
@@ -196,9 +204,13 @@ function normalizeAssetName(value: string): string {
 }
 
 function getIconPath(category: IconCategory, name: string): string | undefined {
-  if (category === 'Ativas' && customAbilityIcons[name]) {
-    return `/Icones/Ativas/${customAbilityIcons[name]}`
-  }
+  const customIcon =
+    category === 'Ativas'
+      ? customAbilityIcons[name]
+      : category === 'Passivas'
+        ? customPassiveIcons[name]
+        : undefined
+  if (customIcon) return `/Icones/${category}/${encodeURIComponent(customIcon)}`
 
   const assetName =
     category === 'Efeitos' && name === 'Haste'
