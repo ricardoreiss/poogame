@@ -57,14 +57,7 @@ export class Ce_e_burro extends Passive {
     const vivos = this.user.game.getAllies(this.user).length
     if(vivos < this.allies) {
       for (const allie of this.user.game.getAllies(this.user)) {
-        const dPwr = allie.getEffect("DefensePwrUp")
-        if (dPwr) {
-          dPwr.modPotency(1)
-          dPwr.modCount(1)
-        }
-        else{
           allie.applyEffect(new DefensePwrUp(1, 1))
-        }
       }
     }
     this.allies = this.user.game.getAllies(this.user).length
@@ -112,8 +105,8 @@ export class NamoralCara extends Skill {
       [1, 2, 3, 4],         // targetPositions
       TargetType.POSITIONS,  // targetType
       "none",              //targetScope
-      0,                    //minTargets
-      0,                    //maxTargets
+      1,                    //minTargets
+      1,                    //maxTargets
     )
     this.description = "Ao repetir seu bordão, os aliados vizinhos de Vinícius recebem o efeito Icônico e tem seu próximo dano reduzido em 6 pontos."
   }

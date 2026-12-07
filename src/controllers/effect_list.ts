@@ -347,8 +347,6 @@ export class Bind extends Effect {
 
   override stack(newEffect: Effect): void {
     if (newEffect.getPotency() > this.potency) {
-      const difference = newEffect.getPotency() - this.potency
-      this.user.addDefenseSum(difference)
       this.potency = newEffect.getPotency()
     }
 

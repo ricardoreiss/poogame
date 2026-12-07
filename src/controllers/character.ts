@@ -218,7 +218,7 @@ export class character {
     let currentCount = newEffect.count
 
     for (const passive of [...this.passives]) {
-      const result = passive.onReceveEffect(newEffect, currentPotency, currentCount);
+      const result = passive.onReceiveEffect(newEffect, currentPotency, currentCount);
       currentPotency = result.potency
       currentCount = result.count
     }
