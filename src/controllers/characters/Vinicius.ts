@@ -65,7 +65,7 @@ export class Ce_e_burro extends Passive {
         if (defense) {
           defense.modPotency(1)
         } else {
-          ally.applyEffect(new DefensePwrUp(1, 1))
+          ally.applyEffect(new DefensePwrUp(1, 2))
         }
       }
     }
@@ -105,7 +105,7 @@ export class TropecouMano extends Skill {
         ragebait.modCount(1)
       }
       else {
-        this.target.applyEffect(new RageBait(1, 1, this.user))
+        this.target.applyEffect(new RageBait(1, 2, this.user))
       }
     }
   }
@@ -142,7 +142,7 @@ export class NamoralCara extends Skill {
         iconico.modCount(1)
       }
       else {
-        ally.applyEffect(new Iconico(1, 1))
+        ally.applyEffect(new Iconico(1, 2))
       }
     }
   }
@@ -178,7 +178,7 @@ export class ConfiaNoPai extends Skill {
       bind.modPotency(1)
       bind.modCount(1)
     } else {
-      this.target.applyEffect(new Bind(1, 1))
+      this.target.applyEffect(new Bind(1, 2))
     }
   }
 }
