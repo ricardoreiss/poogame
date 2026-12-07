@@ -76,10 +76,10 @@ export class ToVendoReels extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS, // targetType
-      "any",                // targetScope
-      1,                    // minTargets
-      1                     // maxTargets
+      TargetType.POSITIONS,  // targetType
+      "enemy",               // targetScope
+      1,                     // minTargets
+      1                      // maxTargets
     )
     this.description =
       "Causa 10 de dano no alvo escolhido (qualquer uma das 4 posições) e no que está atrás dele. " +
@@ -92,14 +92,19 @@ export class ToVendoReels extends Skill {
     if (!this.canUse()) return
 
     if (!this.user.game) return
-    const targetTeam =
-      this.target.getTeam() === this.user.getTeam()
-        ? this.user.game.getAllies(this.user)
-        : this.user.game.getEnemies(this.user)
-    const affectedTargets = this.getTargetIndices(this.target.position, targetTeam)
+    const enemies = this.user.game.getEnemies(this.user)
+    const targetIndex = enemies.indexOf(this.target)
+    if (targetIndex === -1) return
 
-    for (const index of affectedTargets) {
-      const target = targetTeam[index]
+    const affectedIndices =
+      enemies.length === 1
+        ? [targetIndex]
+        : targetIndex === enemies.length - 1
+          ? [targetIndex, targetIndex - 1]
+          : [targetIndex, targetIndex + 1]
+
+    for (const index of affectedIndices) {
+      const target = enemies[index]
       if (!target) continue
 
       const brainrot = this.user.getEffect("Brainrot")
@@ -131,6 +136,8 @@ export class ToVendoReels extends Skill {
 }
 
 export class OlhaEsseVideo extends Skill {
+  private amount: number = 8
+  
   constructor() {
     super(
       "Olha Esse Vídeo",    // name
@@ -139,7 +146,10 @@ export class OlhaEsseVideo extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "any",               // targetScope
+      1,                     // minTargets
+      1                      // maxTargets
     )
     this.description =
       "Escolhe 1 aliado ou inimigo em qualquer posição. " +
@@ -156,14 +166,12 @@ export class OlhaEsseVideo extends Skill {
       userPotency = userBrainrot.getPotency()
     }
 
-    const amount = 8
-
     let result: number | undefined
     if (this.target.getTeam() === this.user.getTeam()) {
-      this.target.heal(amount + userPotency * 2)
-      console.log(`${this.target.name} foi curado em ${amount}!`)
+      this.target.heal(this.amount + userPotency * 2)
+      console.log(`${this.target.name} foi curado em ${this.amount}!`)
     } else {
-      result = this.tryAttack(this.target, amount, userPotency * 4)
+      result = this.tryAttack(this.target, this.amount, userPotency * 4)
     }
 
     const newPotency = userPotency - 2
@@ -184,10 +192,10 @@ export class AbraORoblox extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2],         // targetPositions
-      TargetType.POSITIONS, // targetType
-      "any",                // targetScope
-      1,                    // minTargets
-      1                     // maxTargets
+      TargetType.POSITIONS,  // targetType
+      "any",               // targetScope
+      1,                     // minTargets
+      1                      // maxTargets
     )
     this.description =
       "Escolhe 1 aliado ou inimigo entre as primeiras 2 casas. " +

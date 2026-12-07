@@ -129,15 +129,18 @@ const iconFiles = {
   Ativas: [
     'A mimir Ronca',
     'Abra o Roblox',
+    'Cambiar',
     'Códex de Lux',
     'Confia no pai',
     'Copo dágua GOAT',
     'Fêi cê tem que entender',
     'Garota Programação',
+    'Imprimindo Camiseta',
     'Namoral cara',
     'O Theo Trivago',
     'Ó o Tubarão',
     'Théo do Ônibus',
+    'Ticks Ticks Ticks',
     'To vendo reels',
     'Tropeçou mano',
     'Vai ter sessão',
@@ -153,6 +156,8 @@ const iconFiles = {
     'I love Stacking',
     'Indiano Guerreiro',
     'Perdi',
+    'O Desbravador',
+    'Todo mundo pode vestir a máscara',
   ],
   Efeitos: [
     'Attack PWR Down',
@@ -166,6 +171,8 @@ const iconFiles = {
     'Icônico',
     'Lascado',
     'Ragebait',
+    'Slow',
+    'Speed',
   ],
 } as const
 type IconCategory = keyof typeof iconFiles
@@ -183,8 +190,14 @@ function normalizeAssetName(value: string): string {
 }
 
 function getIconPath(category: IconCategory, name: string): string | undefined {
+  const assetName =
+    category === 'Efeitos' && name === 'Haste'
+      ? 'Speed'
+      : category === 'Efeitos' && name === 'Bind'
+        ? 'Slow'
+        : name
   const filename = iconFiles[category].find(
-    (candidate) => normalizeAssetName(candidate) === normalizeAssetName(name),
+    (candidate) => normalizeAssetName(candidate) === normalizeAssetName(assetName),
   )
   return filename
     ? `/Icones/${category}/${encodeURIComponent(filename)}.png`
@@ -961,7 +974,7 @@ function App() {
         )}
 
       {screen === 'selection' ? (
-        <section className="selection-screen">
+        <section key="selection" className="selection-screen">
           {error && <div className="notice notice-error" role="alert">{error}</div>}
 
           <div className="versus-select" aria-label="Prévia das equipes">
@@ -1193,7 +1206,7 @@ function App() {
           </div>
         </section>
       ) : game ? (
-        <section className="selection-screen battle-selection-screen">
+        <section key="battle" className="selection-screen battle-selection-screen">
           {error && <div className="notice notice-error battle-notice" role="alert">{error}</div>}
           {game.jogoEncerrado && (
             <p className="battle-result" role="status">

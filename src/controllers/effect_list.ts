@@ -78,6 +78,8 @@ export class Hackeado extends Effect {
 
   override stack(newEffect: Effect): void {
     if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addSpeedSum(-difference)
       this.potency = newEffect.getPotency()
     }
     else {
@@ -292,6 +294,40 @@ export class AttackPwrUp extends Effect {
   }
 }
 
+export class Haste extends Effect {
+  constructor(potency: number, count: number) {
+    super("Haste", potency, count)
+    this.description =
+      "Aumenta o Speed em um valor igual à potência. " +
+      "Perde um de contagem todo início de turno."
+  }
+
+  override onApply(): void {
+    this.user.addSpeedSum(this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addSpeedSum(-this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addSpeedSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
 export class Bind extends Effect {
   constructor (potency: number, count: number) {
     super("Bind", potency, count)
@@ -313,8 +349,6 @@ export class Bind extends Effect {
 
   override stack(newEffect: Effect): void {
     if (newEffect.getPotency() > this.potency) {
-      const difference = newEffect.getPotency() - this.potency
-      this.user.addSpeedSum(-difference)
       this.potency = newEffect.getPotency()
     }
 
@@ -323,22 +357,6 @@ export class Bind extends Effect {
     } else {
       this.count = this.count + 1
     }
-  }
-}
-
-export class Iconico extends Effect {
-  constructor(potency: number, count: number) {
-    super("Icônico", potency, count)
-    this.description = "Reduz pela metade o próximo dano causado."
-  }
-
-  override beforeHit(_target: character, baseDamage: number): number {
-    this.modCount(-1)
-    return Math.floor(baseDamage / 2)
-  }
-
-  override stack(newEffect: Effect): void {
-    this.count = Math.max(this.count, newEffect.getCount())
   }
 }
 
@@ -402,5 +420,29 @@ export class Decepcao extends Effect {
 
   override stack(newEffect: Effect): void {
     this.count = Math.max(this.count, newEffect.getCount())
+  }
+}
+
+export class Iconico extends Effect {
+  constructor(potency: number, count: number) {
+    super("Icônico", potency, count)
+    this.description = "Consegue reduzir dano igual ao triplo da potência pelo custo de uma contagem do efeito" +
+    " Perde um de contagem por início de turno" + 
+    " Cada nova aplicação adiciona 1 de potência e de contagem"
+  }
+
+  override onTakeDamage(damage: number): number {
+    const finalDamage = damage - this.potency*3
+    this.modCount(-1)
+    return Math.max(0, finalDamage)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(_newEffect: Effect) {
+    this.modPotency(1)
+    this.modCount(1)
   }
 }

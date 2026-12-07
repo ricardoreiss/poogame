@@ -191,7 +191,7 @@ As rotas do jogo usam o prefixo `/api`. A partida fica em memória e há uma par
 
 ### `GET /api/personagens`
 
-Retorna o elenco de Théo, Gabriel, Lukinhas, Evelyn e Vinicius, com atributos, frames, habilidades, passivas e regras de alvo.
+Retorna o elenco de Théo, Gabriel, Lukinhas, Evelyn, Vinicius e Ricardo, com atributos, frames, habilidades, passivas e regras de alvo.
 
 ### `POST /api/jogo`
 

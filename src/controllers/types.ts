@@ -22,7 +22,6 @@ export interface ActionTargeting {
   targetPositions: number[];
   targetType: string;
 }
-
 export interface action {
   name: string;
   description: string;

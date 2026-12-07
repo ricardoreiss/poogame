@@ -102,30 +102,28 @@ export class TheoDoOnibus extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS, // targetType
-      "none",               // targetScope
-      0,                    // minTargets
-      0                     // maxTargets
+      TargetType.POSITIONS,  // targetType
+      "enemy",               // targetScope
+      1,                     // minTargets
+      4                      // maxTargets
     )
-    this.description = "Theo do ônibus assume: cada inimigo tem 20% de chance de receber Lascado."
+    this.description = "Cada inimigo escolhido tem 20% de chance de receber Lascado."
   }
 
   Execute(): void {
     if (!this.user.isAlive()) return
-    if (!this.user.game) return
+    if (!this.target.isAlive()) return
 
-
-    const enemies = this.user.game.getEnemies(this.user)
-    for (const enemy of enemies) {
-      const roll = Math.floor(Math.random() * 100) + 1
-      if (roll <= this.lascadoChance) {
-        enemy.applyEffect(new Lascado(1, 1))
-      }
+    if (this.user.verifyChance(this.lascadoChance)) {
+      this.target.applyEffect(new Lascado(1, 1))
     }
   }
 }
 
 export class VaiTerSessao extends Skill {
+  private sessionCheckComplete: boolean = false
+  private canApplySession: boolean = false
+
   constructor() {
     super(
       "Vai ter sessão…",    // name
@@ -134,13 +132,13 @@ export class VaiTerSessao extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS, // targetType
-      "none",               // targetScope
-      0,                    // minTargets
-      0                     // maxTargets
+      TargetType.POSITIONS,  // targetType
+      "ally",               // targetScope
+      1,                     // minTargets
+      4                      // maxTargets
     )
     this.description =
-      "Aplica Esperança (Defense Power +5 e Speed +2, 2 turnos) em todos os aliados. " +
+      "Aplica Esperança (Defense Power +5 e Speed +2, 2 turnos) nos aliados escolhidos. " +
       "Quando acaba, eles ficam com Decepção (Defense e Attack Power -3, 2 turnos). " +
       "Só pode ser usada de novo quando nenhum aliado tiver Esperança ou Decepção."
   }
@@ -149,18 +147,22 @@ export class VaiTerSessao extends Skill {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
 
-    const allies = this.user.game.getAllies(this.user)
-
-    for (const ally of allies) {
-      if (ally.getEffect("Esperança") || ally.getEffect("Decepção")) {
-        return
-      }
+    if (!this.sessionCheckComplete) {
+      this.sessionCheckComplete = true
+      const allies = this.user.game.getAllies(this.user)
+      this.canApplySession = !allies.some(
+        (ally) => ally.getEffect("Esperança") || ally.getEffect("Decepção")
+      )
     }
 
-    console.log(`${this.user.name}: vai ter sessão!`)
-    for (const ally of allies) {
-      ally.applyEffect(new Esperanca(5, 2))
+    if (this.canApplySession && this.target.getTeam() === this.user.getTeam()) {
+      this.target.applyEffect(new Esperanca(5, 2))
     }
+  }
+
+  override afterUse(): void {
+    this.sessionCheckComplete = false
+    this.canApplySession = false
   }
 }
 
@@ -175,13 +177,13 @@ export class OTheoTrivago extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS, // targetType
+      TargetType.POSITIONS,  // targetType
       "ally",               // targetScope
-      2,                    // minTargets
-      2                     // maxTargets
+      1,                     // minTargets
+      2                      // maxTargets
     )
     this.description =
-      "Reserva um hotel da trivago: cura 15 de vida de dois aliados escolhidos " +
+      "Reserva um hotel da trivago: cura 15 de vida de até dois aliados escolhidos " +
       "e aplica AttackPwrUp (potência 3, contagem 2) neles."
   }
 
@@ -205,24 +207,21 @@ export class CodexDeLux extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS, // targetType
-      "none",               // targetScope
-      0,                    // minTargets
-      0                     // maxTargets
+      TargetType.POSITIONS,  // targetType
+      "enemy",               // targetScope
+      1,                     // minTargets
+      2                      // maxTargets
     )
     this.description =
-      "Causa 18 de dano verdadeiro nos dois primeiros inimigos. " +
-      "Ignora o Defense Power e é aumentado com metade da eficiência pelo Attack Power."
+      "Causa 18 de dano verdadeiro nos inimigos escolhidos. " +
+      "Ignora o Defense Power, com metade da eficiência no aumento de dano pelo Attack Power."
   }
 
   Execute(): void {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
 
-    const enemies = this.user.game.getEnemies(this.user)
-    for (let i = 0; i < 2 && i < enemies.length; i++) {
-      this.trueAttack(enemies[i], this.damage)
-    }
+    this.trueAttack(this.target, this.damage)
   }
 
   private trueAttack(target: character, baseDamage: number): number {

@@ -17,11 +17,11 @@ export abstract class Passive {
   onTurnStart(): void {}
 
   beforeHeal(value: number): number {
-    return value;
+    return value
   }
 
   afterHeal(value: number): number {
-    return value;
+    return value
   }
 
   beforeHit(_target: character, baseDamage: number): number {
@@ -42,7 +42,7 @@ export abstract class Passive {
 
   onSkillUsed(_skill: action, _slot: number): void {}
 
-  onReceveEffect(_effect: Effect, potency: number, count: number): {potency: number, count: number} {
+  onReceiveEffect(_effect: Effect, potency: number, count: number): {potency: number, count: number} {
     return { potency: potency, count: count }
   }
 
@@ -57,7 +57,7 @@ export abstract class Passive {
   resistMove(): boolean {
     return false;
   }
-
+  
   blocksAction(): boolean {
     return false;
   }
