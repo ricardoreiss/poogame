@@ -142,7 +142,7 @@ export class Cambiar extends Skill {
 
 export class TicksTicksTicks extends Skill {
   private baseDamage: number = 10
-  private AddDamage: number = 5
+  private AddDamage: number = 20
 
   constructor() {
     super(
