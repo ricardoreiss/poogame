@@ -240,12 +240,15 @@ export class character {
   }
 
   public removeEffect(name: string): void {
-    for (let i = this.passives.length - 1; i >= 0; i--) {
-      const passive = this.passives[i];
-      if (passive instanceof Effect && passive.name === name) {
-        passive.onRemove();
-        this.passives.splice(i, 1);
-      }
+    const index = this.passives.findIndex((p): p is Effect => p instanceof Effect && p.name === effectName)
+    if (index === -1) return
+
+    const [removedEffect] = this.passives.splice(index, 1) as [Effect]
+    removedEffect.onRemove()
+
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      passive.onRemoveEffect(removedEffect);
     }
   }
 
