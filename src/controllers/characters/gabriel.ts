@@ -165,19 +165,20 @@ export class OlhaEsseVideo extends Skill {
     if (userBrainrot) {
       userPotency = userBrainrot.getPotency()
     }
-
+    const newPotency = userPotency - 2
+    
     let result: number | undefined
     if (this.target.getTeam() === this.user.getTeam()) {
       this.target.heal(this.amount + userPotency * 4)
       console.log(`${this.target.name} foi curado em ${this.amount}!`)
+      this.target.applyEffect(new Brainrot(newPotency, 2))
     } else {
       result = this.tryAttack(this.target, this.amount, userPotency * 4)
+      if (newPotency > 0 && result === attackResult.HIT) {
+        this.target.applyEffect(new Brainrot(newPotency, 2))
+      }
     }
-
-    const newPotency = userPotency - 2
-    if (newPotency > 0 && result === attackResult.HIT) {
-      this.target.applyEffect(new Brainrot(newPotency, 2))
-    }
+    
   }
 }
 
