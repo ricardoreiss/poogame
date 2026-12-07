@@ -177,6 +177,11 @@ const iconFiles = {
   ],
 } as const
 type IconCategory = keyof typeof iconFiles
+const customAbilityIcons: Record<string, string> = {
+  'Deixa que eu balanceio': 'felipe-balanceio.svg',
+  'Indígena': 'felipe-indigena.svg',
+  'Combo Do Renekton': 'felipe-combo.svg',
+}
 
 function getSelectedCount(selection: (number | null)[]): number {
   return selection.filter((characterId) => characterId !== null).length
@@ -191,6 +196,10 @@ function normalizeAssetName(value: string): string {
 }
 
 function getIconPath(category: IconCategory, name: string): string | undefined {
+  if (category === 'Ativas' && customAbilityIcons[name]) {
+    return `/Icones/Ativas/${customAbilityIcons[name]}`
+  }
+
   const assetName =
     category === 'Efeitos' && name === 'Haste'
       ? 'Speed'
