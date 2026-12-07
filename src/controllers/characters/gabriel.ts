@@ -76,7 +76,10 @@ export class ToVendoReels extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "enemy",               // targetScope
+      1,                     // minTargets
+      1                      // maxTargets
     )
     this.description =
       "Causa 10 de dano no alvo escolhido (qualquer uma das 4 posições) e no que está atrás dele. " +
@@ -123,7 +126,10 @@ export class OlhaEsseVideo extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "any",               // targetScope
+      1,                     // minTargets
+      1                      // maxTargets
     )
     this.description =
       "Escolhe 1 aliado ou inimigo em qualquer posição. " +
@@ -167,7 +173,10 @@ export class AbraORoblox extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS,  // targetType
+      "any",               // targetScope
+      1,                     // minTargets
+      1                      // maxTargets
     )
     this.description =
       "Escolhe 1 aliado ou inimigo entre as primeiras 2 casas. " +
