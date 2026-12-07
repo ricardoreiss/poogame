@@ -152,7 +152,7 @@ export class ConfiaNoPai extends Skill {
     if (hit1 === attackResult.HIT) {
       const chance = this.user.roll(1, 100)
       if (chance <= this.chance) {
-        this.target.applyEffect(new Bind(1,1))
+        this.target.applyEffect(new Bind(3,2))
       }
     }
   }
