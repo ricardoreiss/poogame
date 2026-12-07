@@ -84,8 +84,8 @@ export class ToVendoReels extends Skill {
     this.description =
       "Causa 10 de dano no alvo escolhido (qualquer uma das 4 posições) e no que está atrás dele. " +
       "Se o alvo for o último, acerta ele e o da frente. " +
-      "Para cada alvo, o usuário recebe Brainrot (1 de potência e 1 de contagem); " +
-      "se já tiver Brainrot, ganha +1 de potência e +1 de contagem."
+      "O usuário recebe Brainrot (1 de potência e 3 de contagem); " +
+      "se já tiver Brainrot, ganha +1 de potência e +2 de contagem."
     }
 
   Execute(): void {
@@ -110,9 +110,9 @@ export class ToVendoReels extends Skill {
       const brainrot = this.user.getEffect("Brainrot")
       if (brainrot) {
         brainrot.modPotency(1)
-        brainrot.modCount(1)
+        brainrot.modCount(2)
       } else {
-        this.user.applyEffect(new Brainrot(1, 1))
+        this.user.applyEffect(new Brainrot(1, 3))
       }
 
       this.tryAttack(target, this.damage)
@@ -153,7 +153,7 @@ export class OlhaEsseVideo extends Skill {
     )
     this.description =
       "Escolhe 1 aliado ou inimigo em qualquer posição. " +
-      "Causa 8 + 2 por potência de Brainrot do usuário de dano (ou cura essa quantia, se for aliado). " +
+      "Causa 8 + 4 por potência de Brainrot do usuário de dano (ou cura essa quantia, se for aliado). " +
       "Depois aplica Brainrot no alvo com 2 de contagem e potência igual à do usuário - 2."
   }
 
@@ -168,7 +168,7 @@ export class OlhaEsseVideo extends Skill {
 
     let result: number | undefined
     if (this.target.getTeam() === this.user.getTeam()) {
-      this.target.heal(this.amount + userPotency * 2)
+      this.target.heal(this.amount + userPotency * 4)
       console.log(`${this.target.name} foi curado em ${this.amount}!`)
     } else {
       result = this.tryAttack(this.target, this.amount, userPotency * 4)
