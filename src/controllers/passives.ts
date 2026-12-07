@@ -48,6 +48,8 @@ export abstract class Passive {
 
   onRemoveEffect(_effect: Effect): void {}
 
+  onEffectModified(_effect: Effect): void {}
+
   attackBonus(_target: character): number {
     return 0;
   }
@@ -103,12 +105,24 @@ export abstract class Effect extends Passive {
     if (this.potency <= 0) {
       this.user.removeEffect(this.name);
     }
+    if (!this.user) return;
+    for (const passive of [...this.user.passives]) {
+      if (this.user.passives.includes(passive)) {
+        passive.onEffectModified(this);
+      }
+    }
   }
 
   public modCount(amount: number): void {
     this.count += amount;
     if (this.count <= 0) {
       this.user.removeEffect(this.name);
+    }
+    if (!this.user) return;
+    for (const passive of [...this.user.passives]) {
+      if (this.user.passives.includes(passive)) {
+        passive.onEffectModified(this);
+      }
     }
   }
 
