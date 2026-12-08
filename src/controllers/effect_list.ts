@@ -454,6 +454,15 @@ export class Banido extends Effect {
       "O personagem foi banido do jogo, jajá ele volta. " 
   }
 
+  override onApply(): void {
+    for (const effect of this.user.listEffects()) {
+      if (effect === this)  
+      else {
+        this.user.removeEffect(effect.name)
+      }  
+    }
+  }
+
   override onTurnStart(): void {    
     if (this.blocking) {
       this.modCount(-1)
