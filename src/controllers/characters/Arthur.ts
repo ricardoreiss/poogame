@@ -1,6 +1,6 @@
 import { character } from '../character'
 import { Passive } from '../passives'
-import { Banido, DefensePwrDown, Haste } from '../effect_list'
+import { Banido, DefensePwrDown, Haste, Hackeado } from '../effect_list'
 import { TargetType, attackResult } from '../types'
 import { Skill } from '../skill'
 
