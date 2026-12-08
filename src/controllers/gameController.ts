@@ -276,6 +276,8 @@ export const GameController = {
       return
     }
 
+    session.engine.markCurrentCharacterActed() //novo
+
     if (!session.engine.isGameOver()) {
       session.engine.nextTurn()
     } else {
