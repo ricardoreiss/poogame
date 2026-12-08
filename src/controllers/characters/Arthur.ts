@@ -120,7 +120,7 @@ export class PediParaA_IA extends Skill {
       TargetType.POSITIONS  // targetType
     )
     this.description =
-      "Seleciona um aliado, esse aliado no próximo turno irá receber as três cartas. " 
+      " " 
   }
 
   Execute(): void {
