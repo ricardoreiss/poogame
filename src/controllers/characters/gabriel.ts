@@ -20,11 +20,12 @@ export class BichoPau extends Passive {
   }
 }
 
-export class ILoveStacking extends Passive {
+export class FarmandoDopamina extends Passive {
   private lastSkill: number = 0  // 0 = nenhuma skill
 
   constructor() {
-    super("I Love Stacking")
+    super("Farmando Dopamina")
+    this.description = "Após usar uma habilidade, no começo do próximo turno você recebe um efeito diferente. "
   }
 
   // slot = 1, 2 ou 3
@@ -40,7 +41,7 @@ export class ILoveStacking extends Passive {
           menteLisa.modPotency(1)
           menteLisa.modCount(2)
         } else {
-          this.user.applyEffect(new MenteLisa(1, 2))
+          this.user.applyEffect(new MenteLisa(1, 3))
         }
         break
       }
@@ -234,7 +235,7 @@ export class Gabriel extends character {
       10,        // defensePwr
       5,         // speed
       [new ToVendoReels(), new OlhaEsseVideo(), new AbraORoblox()],        // skills
-      [new BichoPau(), new ILoveStacking()] // passives
+      [new BichoPau(), new FarmandoDopamina()] // passives
     )
   }
 
