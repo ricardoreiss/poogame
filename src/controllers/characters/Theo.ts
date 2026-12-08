@@ -168,7 +168,7 @@ export class VaiTerSessao extends Skill {
 }
 
 export class OTheoTrivago extends Skill {
-  private healAmount: number = 15
+  private healAmount: number = 5
 
   constructor() {
     super(
