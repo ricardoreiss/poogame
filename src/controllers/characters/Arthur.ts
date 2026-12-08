@@ -109,6 +109,9 @@ export class VaiSerBanido extends Skill {
 }
 
 export class PediParaA_IA extends Skill {
+  private ArthurOqueVoceFez: boolean = false
+  private hasLastHackeado: boolean = false
+
   constructor() {
     super(
       "Pedi para a IA fazer essa habilidade",   // name
@@ -117,14 +120,54 @@ export class PediParaA_IA extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "enemy",              // targetScope
+      2,                    // minTargets
+      2                     // maxTargets
     )
     this.description =
-      " " 
+      "Arthur vai terá preguiça de utilizar suas capacidades mentais, e pede para a IA aplicar os hackea-los. " +
+      "Por conta da preguiça de arthur de deixar tudo para a IA, os inimigos terão o efeito Hackeado por apenas dois turno," +
+      "e logo em seguida irão ter um boost de velocidade, pois a IA não tem permissão para hackear completamente."
   }
 
   Execute(): void {
-    
+    if (!this.user.isAlive()) return
+    if (!this.user.game) return
+
+    if (!this.ArthurOqueVoceFez) {
+      this.ArthurOqueVoceFez = true
+
+      if (this.hasLastHackeado) {
+        const enemies = this.user.game.getEnemies(this.user)
+        const stillHackeado = enemies.some((enemy) => enemy.getEffect("Hackeado"))
+
+        if (!stillHackeado) {
+          for (const enemy of enemies) {
+            if (enemy.isAlive()) {
+              enemy.applyEffect(new Haste(1, 2))
+            }
+          }
+          this.hasLastHackeado = false
+        }
+      }
+    }
+
+    if (this.target.getTeam() !== this.user.getTeam()) {
+      this.target.applyEffect(new Hackeado(3, 2))
+      if (this.target.getEffect("Hackeado")) {
+        this.hasLastHackeado = true
+      }
+    }
+  }
+
+  override afterUse(): void {
+    this.ArthurOqueVoceFez = false
+  }
+}
+
+  override afterUse(): void {
+    this.ArthurOqueVoceFez = false
   }
 }
 
