@@ -177,6 +177,7 @@ import type { ActionTargeting } from "./types"
     public newRound(): void {
         this.rounds++;
         this.currentTurn = 0;
+        this.currentCharacterActed = false;
         this.removeDeadChar();
 
         for (const char of [...this.getTeam1(), ...this.getTeam2()]) {
@@ -222,6 +223,20 @@ import type { ActionTargeting } from "./types"
 
     public nextTurn(): character | undefined {
         const completedCharacter = this.getCurrentCharacter()
+        const skippedTurn =
+        completedCharacter !== undefined &&
+        completedCharacter.isAlive() &&
+        (!completedCharacter.canAct() || !this.currentCharacterActed)
+
+        if (skippedTurn && completedCharacter) {
+            for (const ally of this.getAllies(completedCharacter)) {
+               for (const passive of [...ally.getPassives()]) { // ou expondo/iterando passivas do aliado
+                  passive.onAllyTurnSkipped(completedCharacter)
+               }
+            }
+        }
+        this.currentCharacterActed = false;
+     
         this.removeDeadChar()
         if (completedCharacter?.isAlive()) {
             this.actionsByCharacter.set(
