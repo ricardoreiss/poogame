@@ -42,7 +42,7 @@ export class VaiSerBanido extends Skill {
       1,                // activate
       [1],              // usePositions (só no primeiro tile)
       [1, 2, 3, 4],     // targetPositions
-      TargetType.FIRST  // targetType (primeiro inimigo)
+      TargetType.POSITIONS  // targetType (primeiro inimigo)
     )
     this.description =
       "Seleciona qualquer inimigo e coloca o efeito banido nele" 
@@ -84,7 +84,7 @@ export class CigarettesAfterSex extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.FIRST  // targetType
     )
     this.description =
       " O primeiro personagem do inimigo vai ficar incrédulo com o gosto musical de Arthur," +
