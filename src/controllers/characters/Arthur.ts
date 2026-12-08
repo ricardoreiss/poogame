@@ -6,7 +6,7 @@ import { Skill } from '../skill'
 
 // Passives:
 export class PoeNoNode extends Passive {
-  private chance: number = 25
+  private triggered: boolean = false
 
   constructor() {
     super("Põe no Node")
