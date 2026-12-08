@@ -11,7 +11,7 @@ export class PoeNoNode extends Passive {
   constructor() {
     super("Põe no Node")
     this.description =
-      "Arthur pode escolher qualquer habilidade sua, (ou de um aliado), " +
+      "Uma habilidade de arthur ou de um aliano é colocada no node " +
       "para ser usado automaticamente ao chegar em 10% de vida."
   }
   
@@ -61,23 +61,20 @@ export class PoeNoNode extends Passive {
 }
 
 export class DeixaEuTeCurar extends Passive {
-  private healAmout: number = 15
+  private healAmount: number = 15
 
   constructor() {
     super("Deixa eu te curar")
-    this.description = "Se algum aliado não agir, ele recebe N de cura. "
+    this.description = `Se algum aliado não agir, ele recebe ${this.healAmount} de cura.`
   }
+
   override onAllyTurnSkipped(ally: character): void {
     if (!this.user || !this.user.isAlive()) return
     if (!ally.isAlive()) return
 
-    if (this.user.verifyChance(this.chance)) {
-      console.log(`${this.user.name} ativou "Deixa eu te curar" em ${ally.name}!`)
-      ally.heal(this.healAmount)
-    }
+    console.log(`${this.user.name} ativou "Deixa eu te curar" em ${ally.name}!`)
+    ally.heal(this.healAmount)
   }
-
-  
 }
 
 // Skills:
@@ -91,7 +88,7 @@ export class VaiSerBanido extends Skill {
       1,                // activate
       [1],              // usePositions (só no primeiro tile)
       [1, 2, 3, 4],     // targetPositions
-      TargetType.POSITIONS  // targetType 
+      TargetType.POSITIONS,  // targetType 
       "enemy",              // targetScope
       1,                    // minTargets
       1                     // maxTargets
@@ -167,11 +164,7 @@ export class PediParaA_IA extends Skill {
   override afterUse(): void {
     this.ArthurOqueVoceFez = false
   }
-}
 
-  override afterUse(): void {
-    this.ArthurOqueVoceFez = false
-  }
 }
 
 export class CigarettesAfterSex extends Skill {
@@ -185,7 +178,7 @@ export class CigarettesAfterSex extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.FIRST  // targetType
+      TargetType.FIRST,  // targetType
       "enemy",              // targetScope
       1,                    // minTargets
       1                     // maxTargets
@@ -211,7 +204,7 @@ export class CigarettesAfterSex extends Skill {
 export class Arthur extends character {
   constructor(id: number) {
     super(
-      "Lukinhas", // name
+      "Arthur", // name
       id,         // id
       0,          // position
       100,        // hpMax
