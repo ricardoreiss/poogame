@@ -131,4 +131,5 @@ export abstract class Effect extends Passive {
 
   onApply(): void {}
   onRemove(): void {}
+  onAllyTurnSkipped(ally: character): void {} //novo
 }
