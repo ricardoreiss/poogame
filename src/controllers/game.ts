@@ -6,6 +6,7 @@ import type { ActionTargeting } from "./types"
     private team1: (character | null)[] = [null, null, null, null]
     private team2: (character | null)[] = [null, null, null, null]
     private currentTurn: number = 0
+    private currentCharacterActed: boolean = false   //novo
     
     private turnOrder: character[] = []
     private actionsByCharacter = new Map<number, number[]>()
@@ -289,4 +290,9 @@ import type { ActionTargeting } from "./types"
         if (targeting.targetType === "LAST") return validTargets.slice(-1)
         return validTargets
     }
+  
+    public markCurrentCharacterActed(): void {   //novo
+       this.currentCharacterActed = true
+    }
+    
 }
