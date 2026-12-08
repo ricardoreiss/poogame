@@ -230,9 +230,8 @@ import type { ActionTargeting } from "./types"
 
         if (skippedTurn && completedCharacter) {
             for (const ally of this.getAllies(completedCharacter)) {
-               for (const passive of [...ally.getPassives()]) { // ou expondo/iterando passivas do aliado
-                  passive.onAllyTurnSkipped(completedCharacter)
-               }
+                if (ally === completedCharacter) continue
+                ally.notifyAllyTurnSkipped(completedCharacter)
             }
         }
         this.currentCharacterActed = false;

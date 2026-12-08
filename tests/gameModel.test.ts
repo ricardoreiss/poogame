@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
-import { AttackPwrDown, Fury } from '../src/controllers/effect_list'
+import { AttackPwrDown, AttackPwrUp, Banido, Fury } from '../src/controllers/effect_list'
 import { CharacterModel } from '../src/models/characterModel'
 import { GameModel } from '../src/models/gameModel'
 
@@ -105,4 +105,52 @@ test('AttackPwrDown restores attack power when its duration expires', () => {
 
   assert.equal(felipe.getAttackPwr(), 10)
   assert.equal(felipe.getEffect('AttackPwrDown'), undefined)
+})
+
+test('Arthur is registered with matching sprite and heals a skipped ally', () => {
+  const session = GameModel.create([8, 2], [4])
+
+  assert.ok(session)
+  gameIds.push(session.gameId)
+  const arthur = session.characters.get(101)
+  const ally = session.characters.get(102)
+  assert.ok(arthur)
+  assert.ok(ally)
+  assert.equal(arthur.name, 'Arthur')
+  assert.equal(
+    CharacterModel.findAll().find((entry) => entry.id === 8)?.spritePath,
+    '/personagens-frames/07_arthur',
+  )
+
+  while (session.engine.getCurrentCharacter() !== ally) {
+    session.engine.nextTurn()
+  }
+
+  ally.receiveDamage(20)
+  const previousRandom = Math.random
+  Math.random = () => 0
+  try {
+    session.engine.nextTurn()
+  } finally {
+    Math.random = previousRandom
+  }
+
+  assert.equal(ally.getHpCurrent(), ally.getHpMax() - 5)
+})
+
+test('Banido clears other effects and blocks the target until it expires', () => {
+  const target = CharacterModel.createInstance(1, 901)
+
+  assert.ok(target)
+  target.applyEffect(new AttackPwrUp(5, 2))
+  target.applyEffect(new Banido(1, 1))
+
+  assert.equal(target.getAttackPwr(), target.getBaseAttackPwr())
+  assert.equal(target.getEffect('AttackPwrUp'), undefined)
+  assert.equal(target.canAct(), false)
+
+  target.startTurn()
+
+  assert.equal(target.getEffect('Banido'), undefined)
+  assert.equal(target.canAct(), true)
 })

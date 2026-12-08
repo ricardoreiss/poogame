@@ -482,6 +482,13 @@ export class character {
     return this.passives.map(({ name, description }) => ({ name, description }));
   }
 
+  public notifyAllyTurnSkipped(ally: character): void {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue
+      passive.onAllyTurnSkipped(ally)
+    }
+  }
+
   public useActionByName(name: string, targets: character[]): boolean {
     const actionIndex = this.actions.findIndex((action) => action.name === name);
     if (actionIndex === -1) return false;

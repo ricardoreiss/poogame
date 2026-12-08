@@ -132,6 +132,7 @@ const iconFiles = {
     'A mimir Ronca',
     'Abra o Roblox',
     'Cambiar',
+    'Cigarettes After Sex',
     'Códex de Lux',
     'Confia no pai',
     'Copo dágua GOAT',
@@ -158,6 +159,8 @@ const iconFiles = {
     'Ham Burger',
     'I love Stacking',
     'Indiano Guerreiro',
+    'Põe no Node',
+    'Deixa eu te curar',
     'Mestre Ragebaiter',
     'Perdi',
     'O Desbravador',
@@ -172,6 +175,7 @@ const iconFiles = {
     'Defense PWR Up',
     'Esperança',
     'Festeiro',
+    'Banido',
     'Hackeado',
     'Icônico',
     'Lascado',
@@ -186,10 +190,13 @@ const customAbilityIcons: Record<string, string> = {
   'Deixa que eu balanceio': 'felipe-balanceio.svg',
   'Indígena': 'felipe-indigena.svg',
   'Combo Do Renekton': 'felipe-combo.svg',
+  'Vai ser banido': 'Banido.png',
+  'Pedi para a IA fazer essa habilidade': 'Pedi para a IA.png',
 }
 const customPassiveIcons: Record<string, string> = {
   'Individuo Imovel': 'Objeto imóvel.png',
   'Main Renekton': 'Main Renekon.png',
+  'Farmando Dopamina': 'I love Stacking.png',
 }
 
 function getSelectedCount(selection: (number | null)[]): number {

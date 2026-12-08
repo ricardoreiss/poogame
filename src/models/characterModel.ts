@@ -5,6 +5,7 @@ import { Evelyn } from '../controllers/characters/Evelyn'
 import { Vinicius } from '../controllers/characters/Vinicius'
 import { Ricardo } from '../controllers/characters/Ricardo'
 import { Felipe } from '../controllers/characters/Felipe'
+import { Arthur } from '../controllers/characters/Arthur'
 import { character } from '../controllers/character'
 import type { ActionTargeting } from '../controllers/types'
 
@@ -72,6 +73,11 @@ const characters: CharacterDefinition[] = [
     id: 7,
     spritePath: '/personagens-frames/05_felipe',
     create: (instanceId) => new Felipe(instanceId),
+  },
+  {
+    id: 8,
+    spritePath: '/personagens-frames/07_arthur',
+    create: (instanceId) => new Arthur(instanceId),
   },
 ]
 

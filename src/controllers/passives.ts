@@ -42,6 +42,8 @@ export abstract class Passive {
 
   onSkillUsed(_skill: action, _slot: number): void {}
 
+  onAllyTurnSkipped(_ally: character): void {}
+
   onReceiveEffect(_effect: Effect, potency: number, count: number): {potency: number, count: number} {
     return { potency: potency, count: count }
   }
@@ -131,5 +133,4 @@ export abstract class Effect extends Passive {
 
   onApply(): void {}
   onRemove(): void {}
-  onAllyTurnSkipped(ally: character): void {} //novo
 }
