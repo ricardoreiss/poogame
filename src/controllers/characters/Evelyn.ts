@@ -1,7 +1,7 @@
 import { character } from '../character'
-import { Passive, Effect } from '../passives'
+import { Passive } from '../passives'
 import { Brainrot, Hackeado, AttackPwrUp } from '../effect_list'
-import { TargetType, attackResult, action } from '../types'
+import { TargetType, attackResult } from '../types'
 import { Skill } from '../skill'
 
 // passives:
@@ -11,7 +11,7 @@ export class Energetico extends Passive {
 
   constructor() {
     super("Energético")
-    this.description = "Os ataques da Evelyn causam um adicional de 10 de dano, mas ela perde 5 de vida depois de toda ação utilizada"
+    this.description = "Os ataques da Evelyn causam 10 de dano adicional e ela perde 5 de vida quando acerta um alvo."
   }
 
   override afterHit(target: character, damageInflicted: number) {
@@ -63,9 +63,11 @@ export class GarotaProgramacao extends Skill {
     const allies = this.user.game.getAllies(this.user)
     if (allies.includes(this.target)) {
       for (const effect of [...this.target.listEffects()]) {
-          this.target.removeEffect(effect.name)
-        }
-      this.user.applyEffect(new AttackPwrUp(1, 2))
+        this.target.removeEffect(effect.name)
+      }
+
+      const attackPower = this.user.getEffect("AttackPwrUp")
+      this.user.applyEffect(new AttackPwrUp((attackPower?.getPotency() ?? 0) + 1, 2))
     }
   }
 }
@@ -90,29 +92,21 @@ export class VicioEmGacha extends Skill {
     this.description = "Evelyn abre um jogo de gacha e dá 4 tiros no banner de ataques" + 
     "Primeiro tiro: Causa 15 de dano no primeiro oponente da fila (100%)" + 
     "Segundo tiro: Causa 20 de dano no segundo oponente da fila (75%)" +
-    "Terceiro tiro: Causa 20 de dano no primeiro oponente da fila (45%)" +
-    "Quarto tiro: Causa 30 de dano no primeiro oponente da fila (20%)"
+    "Terceiro tiro: Causa 20 de dano no terceiro oponente da fila (45%)" +
+    "Quarto tiro: Causa 30 de dano no Quarto oponente da fila (20%)"
   }
 
   Execute(): void {
-    if (!this.target.game) return
-    const t = this.target
+    const game = this.user.game
+    if (!game || !this.canUse()) return
+
+    const enemies = game.getEnemies(this.user)
     for(let i = 0; i < this.coins; i++) {
-      if (this.user.verifyChance(this.chances[i])) {
-        if (i === 1) {
-          const target2 = this.target.game.getAllies(t)[1]
-          if (target2) {
-            this.target = target2
-          }
-          if (this.target) {
-            this.tryAttack(this.target, this.amounts[i])
-          }
-        }
-        else {
-          this.target = t
-          this.tryAttack(this.target, this.amounts[i])
-        }
-      }
+      const chance = this.chances[i]
+      const amount = this.amounts[i]
+      const target = enemies[i]
+      if (chance === undefined || amount === undefined || !target) continue
+      if (this.user.verifyChance(chance)) this.tryAttack(target, amount)
     }
   }
 }

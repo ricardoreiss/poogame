@@ -15,7 +15,7 @@ export class HamBurger extends Passive {
       "(potência 10, contagem 2) no atacante."
   }
 
-  override afterTakeDamage(damageTaken: number, attacker?: character): void {
+  override afterTakeDamage(_damageTaken: number, attacker?: character): void {
     if (!attacker) return
     if (attacker.getTeam() === this.user.getTeam()) return
   
@@ -54,7 +54,10 @@ export class FeiCeTemQueEntender extends Skill {
       1,                // activate
       [1],              // usePositions (só no primeiro tile)
       [1, 2, 3, 4],     // targetPositions
-      TargetType.FIRST  // targetType (primeiro inimigo)
+      TargetType.FIRST, // targetType (primeiro inimigo)
+      "enemy",          // targetScope
+      1,                // minTargets
+      1                 // maxTargets
     )
     this.description =
       "Só pode ser usada na posição 1. O primeiro inimigo toma 5 + 20% da vida atual " +
@@ -91,7 +94,10 @@ export class CopoDaguaGoat extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description =
       "Lukinhas toma do seu copo de água e recebe Festeiro (potência 5, contagem 3) " +
@@ -124,7 +130,10 @@ export class AMimir extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description =
       "Todo mundo quer chutar o Lukinhas: aplica RageBait (potência 15) em todos os inimigos. " +

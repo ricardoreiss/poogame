@@ -24,8 +24,10 @@ export interface ActionTargeting {
 }
 export interface action {
   name: string;
+  description: string;
   user: character;
   target: character;
+  targeting: ActionTargeting;
   coins: number;
   chance: number;
   activate: number;

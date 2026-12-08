@@ -20,15 +20,16 @@ export class BichoPau extends Passive {
   }
 }
 
-export class ILoveStacking extends Passive {
+export class FarmandoDopamina extends Passive {
   private lastSkill: number = 0  // 0 = nenhuma skill
 
   constructor() {
-    super("I Love Stacking")
+    super("Farmando Dopamina")
+    this.description = "Após usar uma habilidade, no começo do próximo turno você recebe um efeito diferente. "
   }
 
   // slot = 1, 2 ou 3
-  override onSkillUsed(skill: action, slot: number): void {
+  override onSkillUsed(_skill: action, slot: number): void {
     this.lastSkill = slot
   }
 
@@ -38,9 +39,9 @@ export class ILoveStacking extends Passive {
         const menteLisa = this.user.getEffect("MenteLisa")
         if (menteLisa) {
           menteLisa.modPotency(1)
-          menteLisa.modCount(1)
+          menteLisa.modCount(2)
         } else {
-          this.user.applyEffect(new MenteLisa(1, 2))
+          this.user.applyEffect(new MenteLisa(1, 3))
         }
         break
       }
@@ -84,39 +85,59 @@ export class ToVendoReels extends Skill {
     this.description =
       "Causa 10 de dano no alvo escolhido (qualquer uma das 4 posições) e no que está atrás dele. " +
       "Se o alvo for o último, acerta ele e o da frente. " +
-      "Para cada alvo, o usuário recebe Brainrot (1 de potência e 1 de contagem); " +
-      "se já tiver Brainrot, ganha +1 de potência e +1 de contagem."
+      "O usuário recebe Brainrot (1 de potência e 3 de contagem); " +
+      "se já tiver Brainrot, ganha +1 de potência e +2 de contagem."
     }
 
   Execute(): void {
     if (!this.canUse()) return
-    const brainrot = this.user.getEffect("Brainrot")
-    if (brainrot) {
-      brainrot.modPotency(1)   
-      brainrot.modCount(1)     
-    } else {
-      this.user.applyEffect(new Brainrot(1, 1))
+
+    if (!this.user.game) return
+    const enemies = this.user.game.getEnemies(this.user)
+    const targetIndex = enemies.indexOf(this.target)
+    if (targetIndex === -1) return
+
+    const affectedIndices =
+      enemies.length === 1
+        ? [targetIndex]
+        : targetIndex === enemies.length - 1
+          ? [targetIndex, targetIndex - 1]
+          : [targetIndex, targetIndex + 1]
+
+    for (const index of affectedIndices) {
+      const target = enemies[index]
+      if (!target) continue
+
+      const brainrot = this.user.getEffect("Brainrot")
+      if (brainrot) {
+        brainrot.modPotency(1)
+        brainrot.modCount(2)
+      } else {
+        this.user.applyEffect(new Brainrot(1, 3))
+      }
+
+      this.tryAttack(target, this.damage)
     }
-    this.tryAttack(this.target, this.damage)
   }
 
   public getTargetIndices(chosenPosition: number, enemies: character[]): number[] {
-    const index = chosenPosition - 1   
+    const index = enemies.findIndex((enemy) => enemy.position === chosenPosition)
+    if (index === -1) return []
 
     if (enemies.length === 1) {
-      return [index]                    
+      return [index]
     }
 
     if (index === enemies.length - 1) {
-      return [index, index - 1]        
+      return [index, index - 1]
     }
 
-    return [index, index + 1]           
+    return [index, index + 1]
   }
 }
 
 export class OlhaEsseVideo extends Skill {
-  private amount: number = 5
+  private amount: number = 8
   
   constructor() {
     super(
@@ -133,7 +154,7 @@ export class OlhaEsseVideo extends Skill {
     )
     this.description =
       "Escolhe 1 aliado ou inimigo em qualquer posição. " +
-      "Causa 8 + 2 por potência de Brainrot do usuário de dano (ou cura essa quantia, se for aliado). " +
+      "Causa 8 + 4 por potência de Brainrot do usuário de dano (ou cura essa quantia, se for aliado). " +
       "Depois aplica Brainrot no alvo com 2 de contagem e potência igual à do usuário - 2."
   }
 
@@ -145,25 +166,25 @@ export class OlhaEsseVideo extends Skill {
     if (userBrainrot) {
       userPotency = userBrainrot.getPotency()
     }
-
-    const amount = 8
-
-    if (this.target.getTeam() === this.user.getTeam()) {
-      this.target.heal(amount + userPotency * 2)
-      console.log(`${this.target.name} foi curado em ${amount}!`)
-    } else {
-      const result = this.tryAttack(this.target, amount, userPotency * 4)
-    }
-
     const newPotency = userPotency - 2
-    if (newPotency > 0 && result === attackResult.HIT) {
+    
+    let result: number | undefined
+    if (this.target.getTeam() === this.user.getTeam()) {
+      this.target.heal(this.amount + userPotency * 4)
+      console.log(`${this.target.name} foi curado em ${this.amount}!`)
       this.target.applyEffect(new Brainrot(newPotency, 2))
+    } else {
+      result = this.tryAttack(this.target, this.amount + userPotency * 4, 0)
+      if (newPotency > 0 && result === attackResult.HIT) {
+        this.target.applyEffect(new Brainrot(newPotency, 2))
+      }
     }
+    
   }
 }
 
 export class AbraORoblox extends Skill {
-  private amount: number = 5
+  private amount: number = 10
   
   constructor() {
     super(
@@ -180,8 +201,8 @@ export class AbraORoblox extends Skill {
     )
     this.description =
       "Escolhe 1 aliado ou inimigo entre as primeiras 2 casas. " +
-      "Aliado: Cura 5 de Vida, move 1 passo para frente, aplica DefensePwrUp (Potency 5, Count 2)" +
-      "Inimigo: Ataca com 5 de dano, move 1 passo para trás, aplica DefensePwrDown (Potency 5, Count 2) se acertar"
+      "Aliado: Cura 10 de Vida, move 1 passo para frente, aplica DefensePwrUp (Potency 5, Count 2)" +
+      "Inimigo: Ataca com 10 de dano, move 1 passo para trás, aplica DefensePwrDown (Potency 5, Count 2) se acertar"
   }
 
   Execute(): void {
@@ -214,7 +235,7 @@ export class Gabriel extends character {
       10,        // defensePwr
       5,         // speed
       [new ToVendoReels(), new OlhaEsseVideo(), new AbraORoblox()],        // skills
-      [new BichoPau(), new ILoveStacking()] // passives
+      [new BichoPau(), new FarmandoDopamina()] // passives
     )
   }
 

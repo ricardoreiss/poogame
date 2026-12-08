@@ -1,12 +1,15 @@
 import { character } from "./character"
+import type { ActionTargeting } from "./types"
 
  export class game {
     private rounds = 0
     private team1: (character | null)[] = [null, null, null, null]
     private team2: (character | null)[] = [null, null, null, null]
     private currentTurn: number = 0
+    private currentCharacterActed: boolean = false   //novo
     
     private turnOrder: character[] = []
+    private actionsByCharacter = new Map<number, number[]>()
 
     public addCharacterTeam1(character: character): void {
         const avaliable = this.team1.indexOf(null)
@@ -57,10 +60,16 @@ import { character } from "./character"
     }
 
     public removeDeadChar(): void {
-        this.team1 = this.team1.map(char => (char && char.isAlive()) ? char : null);
-        this.team2 = this.team2.map(char => (char && char.isAlive()) ? char : null);
-        this.updatePositions(this.team1)
-        this.updatePositions(this.team2)
+        this.team1 = this.compactTeam(this.team1)
+        this.team2 = this.compactTeam(this.team2)
+    }
+
+    private compactTeam(team: (character | null)[]): (character | null)[] {
+        const survivors = team.filter(
+            (fighter): fighter is character => fighter !== null && fighter.isAlive()
+        )
+        this.updatePositions(survivors)
+        return [...survivors, ...Array<null>(team.length - survivors.length).fill(null)]
     }
 
     private updatePositions(team: (character | null)[]): void {
@@ -70,8 +79,59 @@ import { character } from "./character"
     }
 
     private organizeOrder(): void {
-        this.turnOrder = [...this.team1, ...this.team2].filter((c): c is character => c !== null && c.isAlive())
-        this.turnOrder.sort((a, b) => b.getSpeed() - a.getSpeed())
+        const fighters = [...this.team1, ...this.team2].filter(
+            (c): c is character => c !== null && c.isAlive()
+        )
+        const speedGroups = new Map<number, character[]>()
+
+        for (const fighter of fighters) {
+            const group = speedGroups.get(fighter.getSpeed()) ?? []
+            group.push(fighter)
+            speedGroups.set(fighter.getSpeed(), group)
+        }
+
+        this.turnOrder = []
+        for (const speed of [...speedGroups.keys()].sort((a, b) => b - a)) {
+            const group = speedGroups.get(speed)
+            if (!group) continue
+
+            for (let index = group.length - 1; index > 0; index--) {
+                const randomIndex = Math.floor(Math.random() * (index + 1))
+                ;[group[index], group[randomIndex]] = [group[randomIndex], group[index]]
+            }
+
+            this.turnOrder.push(...group)
+        }
+    }
+
+    private chooseActionsForCharacter(fighter: character): number[] {
+        const actions = fighter
+            .getActionDetails()
+            .map((ability, index) => ({ ability, index }))
+            .filter(({ ability }) => {
+                const { targeting } = ability
+                if (!targeting.usePositions.includes(fighter.position)) return false
+                if (targeting.scope === "none") return true
+
+                const validTargets = this.getValidTargets(fighter, targeting)
+                return targeting.minTargets === 0 || validTargets.length > 0
+            })
+            .map(({ index }) => index)
+
+        for (let index = actions.length - 1; index > 0; index--) {
+            const randomIndex = Math.floor(Math.random() * (index + 1))
+            ;[actions[index], actions[randomIndex]] = [actions[randomIndex], actions[index]]
+        }
+
+        return actions.slice(0, 2)
+    }
+
+    private chooseActionsForRound(): void {
+        for (const fighter of this.turnOrder) {
+            if (fighter.isAlive() && !this.actionsByCharacter.has(fighter.id)) {
+                this.actionsByCharacter.set(fighter.id, this.chooseActionsForCharacter(fighter))
+            }
+        }
     }
   
     public ChangeOrder(char: character, team: (character | null)[], direction: number): void {
@@ -104,9 +164,9 @@ import { character } from "./character"
             team = this.team2
         }
 
-        let direction = 1 
+        let direction = 1
         if (steps < 0) {
-            direction = 0  
+            direction = 0
         }
 
         for (let i = 0; i < Math.abs(steps); i++) {
@@ -117,6 +177,7 @@ import { character } from "./character"
     public newRound(): void {
         this.rounds++;
         this.currentTurn = 0;
+        this.currentCharacterActed = false;
         this.removeDeadChar();
 
         for (const char of [...this.getTeam1(), ...this.getTeam2()]) {
@@ -124,15 +185,64 @@ import { character } from "./character"
         }
 
         this.organizeOrder();
+        while (
+            this.currentTurn < this.turnOrder.length &&
+            !this.turnOrder[this.currentTurn].isAlive()
+        ) {
+            this.currentTurn++
+        }
         this.getCurrentCharacter()?.startTurn();
+        this.chooseActionsForRound()
     }
 
     public getCurrentCharacter(): character | undefined {
         return this.turnOrder[this.currentTurn]
     }
 
+    public getRoundNumber(): number {
+        return this.rounds
+    }
+
+    public getTurnSequence(): character[] {
+        return [...this.turnOrder]
+    }
+
+    public getCurrentActions(): string[] {
+        const fighter = this.getCurrentCharacter()
+        return fighter ? this.getActionsForCharacter(fighter.id) : []
+    }
+
+    public getActionsForCharacter(characterId: number): string[] {
+        const fighter = this.turnOrder.find((entry) => entry.id === characterId)
+        if (!fighter) return []
+
+        return (this.actionsByCharacter.get(characterId) ?? [])
+            .map((index) => fighter.getActionNames()[index])
+            .filter((name): name is string => name !== undefined)
+    }
+
     public nextTurn(): character | undefined {
+        const completedCharacter = this.getCurrentCharacter()
+        const skippedTurn =
+        completedCharacter !== undefined &&
+        completedCharacter.isAlive() &&
+        (!completedCharacter.canAct() || !this.currentCharacterActed)
+
+        if (skippedTurn && completedCharacter) {
+            for (const ally of this.getAllies(completedCharacter)) {
+                if (ally === completedCharacter) continue
+                ally.notifyAllyTurnSkipped(completedCharacter)
+            }
+        }
+        this.currentCharacterActed = false;
+     
         this.removeDeadChar()
+        if (completedCharacter?.isAlive()) {
+            this.actionsByCharacter.set(
+                completedCharacter.id,
+                this.chooseActionsForCharacter(completedCharacter)
+            )
+        }
         this.currentTurn++
 
         while (this.currentTurn < this.turnOrder.length && !this.turnOrder[this.currentTurn].isAlive()) {
@@ -173,4 +283,30 @@ import { character } from "./character"
         if (char.getTeam() === 2) return this.getTeam2();
         return [];
     }
+
+    public getValidTargets(fighter: character, targeting: ActionTargeting): character[] {
+        if (targeting.scope === "none") return []
+
+        const candidates =
+            targeting.scope === "enemy"
+                ? this.getEnemies(fighter)
+                : targeting.scope === "ally"
+                    ? this.getAllies(fighter)
+                    : [...this.getAllies(fighter), ...this.getEnemies(fighter)]
+        const validTargets = candidates.filter(
+            (target) =>
+                target.isAlive() &&
+                (targeting.targetType !== "POSITIONS" ||
+                    targeting.targetPositions.includes(target.position))
+        )
+
+        if (targeting.targetType === "FIRST") return validTargets.slice(0, 1)
+        if (targeting.targetType === "LAST") return validTargets.slice(-1)
+        return validTargets
+    }
+  
+    public markCurrentCharacterActed(): void {   //novo
+       this.currentCharacterActed = true
+    }
+    
 }

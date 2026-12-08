@@ -66,7 +66,7 @@ export class Ce_e_burro extends Passive {
 
 // skills:
 export class TropecouMano extends Skill {
-  private amount: number = 10
+  private amount: number = 12
 
   constructor() {
     super(
@@ -81,7 +81,7 @@ export class TropecouMano extends Skill {
       1,                    //minTargets
       1,                    //maxTargets
     )
-    this.description = "Vinicius causa 10 de dano e aplica Ragebait no primeiro oponente"
+    this.description = "Vinicius causa 12 de dano e aplica Ragebait (potencia 10, quantia 2) no primeiro oponente"
   }
 
   Execute(): void {
@@ -89,7 +89,7 @@ export class TropecouMano extends Skill {
 
     const acertou = this.tryAttack(this.target, this.amount)
     if (acertou === attackResult.HIT) {
-      this.target.applyEffect(new RageBait(1, 1, this.user))
+      this.target.applyEffect(new RageBait(10, 2, this.user))
     }
   }
 }
@@ -105,8 +105,8 @@ export class NamoralCara extends Skill {
       [1, 2, 3, 4],         // targetPositions
       TargetType.POSITIONS,  // targetType
       "none",              //targetScope
-      1,                    //minTargets
-      1,                    //maxTargets
+      0,                    //minTargets
+      0,                    //maxTargets
     )
     this.description = "Ao repetir seu bordão, os aliados vizinhos de Vinícius recebem o efeito Icônico e tem seu próximo dano reduzido em 6 pontos."
   }
@@ -121,14 +121,14 @@ export class NamoralCara extends Skill {
           ally.applyEffect(new Iconico(2, 1))
         }
         if (ally.position === this.user.position - 1 && ally.isAlive()) {
-          ally.applyEffect(new Iconico(2, 1))
+          ally.applyEffect(new Iconico(2, 2))
         }
       }
   }
 }
 
 export class ConfiaNoPai extends Skill {
-  private amount: number = 5
+  private amount: number = 7
 
   constructor() {
     super(
@@ -143,7 +143,7 @@ export class ConfiaNoPai extends Skill {
       2,                    //minTargets
       2,                    //maxTargets
     )
-    this.description = "Vinícius dá 5 de dano em 2 personagens, com 40% de chance de aplicar Bind."
+    this.description = "Vinícius dá 7 de dano em 2 personagens, com 40% de chance de aplicar Bind."
   }
 
   Execute(): void {
@@ -152,7 +152,7 @@ export class ConfiaNoPai extends Skill {
     if (hit1 === attackResult.HIT) {
       const chance = this.user.roll(1, 100)
       if (chance <= this.chance) {
-        this.target.applyEffect(new Bind(1,1))
+        this.target.applyEffect(new Bind(3,2))
       }
     }
   }

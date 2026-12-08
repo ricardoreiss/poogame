@@ -1,7 +1,7 @@
 import { character } from '../character'
 import { Passive } from '../passives'
 import { Haste, DefensePwrUp } from '../effect_list'
-import { TargetType, attackResult, action } from '../types'
+import { TargetType, attackResult, type action } from '../types'
 import { Skill } from '../skill'
 
 // passives:
@@ -50,6 +50,7 @@ export class ODesbravador extends Passive {
 export class TodoMundoPodeVestirAMascara extends Passive {
   private lastSkill: action | null = null
   private bonusNextSkillDamage: boolean = false
+  private ammount: number = 10
 
   constructor() {
     super("Todo mundo pode vestir a Mascara")
@@ -60,7 +61,7 @@ export class TodoMundoPodeVestirAMascara extends Passive {
       "(se estiver no quatro tile): Só pode usar Cambiar. "
   }
 
-  public override onSkillUsed(skill: action, slot: number): void {
+  public override onSkillUsed(skill: action, _slot: number): void {
     this.lastSkill = skill
   }
 
@@ -70,7 +71,7 @@ export class TodoMundoPodeVestirAMascara extends Passive {
     if (!this.bonusNextSkillDamage) return
     if (!this.lastSkill) return
 
-    target.receiveDamage(3, this.user)
+    target.receiveDamage(this.ammount, this.user)
     this.bonusNextSkillDamage = false
   }
 
@@ -84,11 +85,11 @@ export class TodoMundoPodeVestirAMascara extends Passive {
         this.bonusNextSkillDamage = true
         break
       case 2:
-        this.user.applyEffect(new DefensePwrUp(3, 1))
+        this.user.applyEffect(new DefensePwrUp(10, 2))
         this.bonusNextSkillDamage = false
         break
       case 3:
-        this.user.applyEffect(new Haste(2, 1))
+        this.user.applyEffect(new Haste(6, 2))
         this.bonusNextSkillDamage = false
         break
       case 4: //a maneira para ativar está em uma função do ricardo
@@ -100,8 +101,8 @@ export class TodoMundoPodeVestirAMascara extends Passive {
 
 // skills:
 export class Cambiar extends Skill {
-  private allyHeal: number = 10
-  private userHeal: number = 5
+  private allyHeal: number = 20
+  private userHeal: number = 15
 
   constructor() {
     super(
@@ -111,7 +112,10 @@ export class Cambiar extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description =
       "Troca de lugar com o aliado da frente dele, e recupera a vida dele em 10." +
@@ -139,7 +143,7 @@ export class Cambiar extends Skill {
 
 export class TicksTicksTicks extends Skill {
   private baseDamage: number = 10
-  private AddDamage: number = 5
+  private MaxHpPercent: number = 15
 
   constructor() {
     super(
@@ -149,7 +153,10 @@ export class TicksTicksTicks extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "enemy",              // targetScope
+      1,                    // minTargets
+      1                     // maxTargets
     )
     this.description =
       "(se estiver na frente): Pode escolher 1 alvo inimigo e dar 15 de dano nele. " +
@@ -165,7 +172,10 @@ export class TicksTicksTicks extends Skill {
     if (!this.canUse(enemies)) return
 
     const position = this.user.getPosition()
-    const damage = this.baseDamage + this.AddDamage
+
+    const MaxHpDamage = Math.floor(this.user.getHpMax() * this.MaxHpPercent / 100)
+    
+    const damage = this.baseDamage + MaxHpDamage
 
     switch (position) {
       case 1:
@@ -196,7 +206,10 @@ export class ImprimindoCamiseta extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.POSITIONS  // targetType
+      TargetType.POSITIONS, // targetType
+      "none",               // targetScope
+      0,                    // minTargets
+      0                     // maxTargets
     )
     this.description =
       "Se estiver no primeiro tile. " +
@@ -214,7 +227,7 @@ export class ImprimindoCamiseta extends Skill {
 
     const allies = this.user.game.getAllies(this.user)
     const position = this.user.getPosition()
-    const frontAlly = allies[position - 1]
+    const frontAlly = allies.find((ally) => ally.position === position - 1 && ally.isAlive())
 
     switch (position) {
       case 1: {
@@ -230,7 +243,7 @@ export class ImprimindoCamiseta extends Skill {
       case 2:
       case 3: {
         if (!frontAlly || !frontAlly.isAlive()) return
-        frontAlly.applyEffect(new DefensePwrUp(3, 2))
+        frontAlly.applyEffect(new DefensePwrUp(10, 3))
         this.move(this.user, 1)
         ;(this.user as character & { onMove?: () => void }).onMove?.()
         break

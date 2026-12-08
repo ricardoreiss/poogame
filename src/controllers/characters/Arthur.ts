@@ -11,10 +11,10 @@ export class PoeNoNode extends Passive {
   constructor() {
     super("Põe no Node")
     this.description =
-      "Uma habilidade de arthur ou de um aliano é colocada no node " +
-      "para ser usado automaticamente ao chegar em 10% de vida."
+      "Uma habilidade válida, escolhida aleatoriamente entre as suas e as dos aliados, " +
+      "é executada automaticamente quando Arthur chega a 10% de vida."
   }
-  
+
   override afterTakeDamage(_damageTaken: number, _attacker?: character): void {
     if (this.triggered) return
     if (!this.user) return
@@ -57,7 +57,6 @@ export class PoeNoNode extends Passive {
     owner.useActionByName(ability.id, targets)
   }
 
-  
 }
 
 export class DeixaEuTeCurar extends Passive {
@@ -79,7 +78,6 @@ export class DeixaEuTeCurar extends Passive {
 
 // Skills:
 export class VaiSerBanido extends Skill {
-  
   constructor() {
     super(
       "Vai ser banido", // name
@@ -88,13 +86,13 @@ export class VaiSerBanido extends Skill {
       1,                // activate
       [1],              // usePositions (só no primeiro tile)
       [1, 2, 3, 4],     // targetPositions
-      TargetType.POSITIONS,  // targetType 
+      TargetType.POSITIONS, // targetType
       "enemy",              // targetScope
       1,                    // minTargets
       1                     // maxTargets
     )
     this.description =
-      "Seleciona qualquer inimigo e coloca o efeito banido nele" 
+      "Seleciona qualquer inimigo e coloca o efeito banido nele"
   }
 
   Execute(): void {
@@ -104,7 +102,7 @@ export class VaiSerBanido extends Skill {
     if (!this.canUse(enemies)) return
 
     this.target.applyEffect(new Banido(1, 3))
-     
+
   }
 }
 
@@ -178,21 +176,21 @@ export class CigarettesAfterSex extends Skill {
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
-      TargetType.FIRST,  // targetType
+      TargetType.FIRST, // targetType
       "enemy",              // targetScope
       1,                    // minTargets
       1                     // maxTargets
     )
     this.description =
-      " O primeiro personagem do inimigo vai ficar incrédulo com o gosto musical de Arthur," +
-      "e sofre N de dano, aplicada DefensePWR Down. "
+      "O primeiro personagem inimigo recebe 15 de dano e Defense PWR Down " +
+      "(potência 15 por 3 turnos)."
   }
 
   Execute(): void {
     if (!this.user.game) return
     const enemies = this.user.game.getEnemies(this.user)
     if (!this.canUse(enemies)) return
-    
+
     const result = this.tryAttack(this.target, this.Damage)
 
     if (result === attackResult.HIT) {
@@ -211,7 +209,7 @@ export class Arthur extends character {
       10,          // attackPwr
       10,         // defensePwr
       5,          // speed
-      [new VaiSerBanido(), new PediParaA_IA(), new CigarettesAfterSex()],                // skills 
+      [new VaiSerBanido(), new PediParaA_IA(), new CigarettesAfterSex()], // skills
       [new PoeNoNode(), new DeixaEuTeCurar()]  // passives
     )
   }

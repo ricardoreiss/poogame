@@ -24,33 +24,39 @@ export abstract class Passive {
     return value
   }
 
-  beforeHit(target: character, baseDamage: number): number {
+  beforeHit(_target: character, baseDamage: number): number {
     return baseDamage;
   }
 
-  afterHit(target: character, damageInflicted: number): void {}
+  afterHit(_target: character, _damageInflicted: number): void {}
 
-  onTakeDamage(damage: number, attacker?: character): number {
+  onTakeDamage(damage: number, _attacker?: character): number {
     return damage;
   }
 
-  afterTakeDamage(damageTaken: number, attacker?: character): void {}
+  afterTakeDamage(_damageTaken: number, _attacker?: character): void {}
 
-  tryDodge(attacker: character): boolean {
+  tryDodge(_attacker: character): boolean {
     return false;
   }
 
-  onSkillUsed(skill: action, slot: number): void {}
+  onSkillUsed(_skill: action, _slot: number): void {}
 
-  onReceiveEffect(effect: Effect, potency: number, count: number): {potency: number, count: number} {
+  onAllyTurnSkipped(_ally: character): void {}
+
+  onReceiveEffect(_effect: Effect, potency: number, count: number): {potency: number, count: number} {
     return { potency: potency, count: count }
   }
 
-  attackBonus(target: character): number {
+  onRemoveEffect(_effect: Effect): void {}
+
+  onEffectModified(_effect: Effect): void {}
+
+  attackBonus(_target: character): number {
     return 0;
   }
 
-  defenseBonus(attacker: character): number {
+  defenseBonus(_attacker: character): number {
     return 0;
   }
 
@@ -91,18 +97,29 @@ export abstract class Effect extends Passive {
     return this.count;
   }
 
+  public setPotencyAndCount(potency: number, count: number): void {
+    this.potency = potency;
+    this.count = count;
+  }
+
   public modPotency(amount: number): void {
     this.potency += amount;
+    if (!this.user) return;
     if (this.potency <= 0) {
       this.user.removeEffect(this.name);
+      return;
     }
+    this.user.notifyEffectModified(this);
   }
 
   public modCount(amount: number): void {
     this.count += amount;
+    if (!this.user) return;
     if (this.count <= 0) {
       this.user.removeEffect(this.name);
+      return;
     }
+    this.user.notifyEffectModified(this);
   }
 
   public stack(newEffect: Effect): void {

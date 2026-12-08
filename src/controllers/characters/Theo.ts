@@ -19,7 +19,7 @@ export class IndianoGuerreiro extends Passive {
       "\"O Theo, Trivago\" por \"Códex de Lux\"."
   }
 
-  override onTakeDamage(damage: number, attacker?: character): number {
+  override onTakeDamage(damage: number, _attacker?: character): number {
     if (this.used) return damage
 
     const hpAfter = this.user.getHpCurrent() - damage
@@ -34,7 +34,7 @@ export class IndianoGuerreiro extends Passive {
     return damage
   }
 
-  override afterTakeDamage(damageTaken: number, attacker?: character): void {
+  override afterTakeDamage(_damageTaken: number, _attacker?: character): void {
     if (!this.revivePending) return
     this.revivePending = false
 
@@ -93,6 +93,7 @@ export class Perdi extends Passive {
 // skills:
 export class TheoDoOnibus extends Skill {
   private lascadoChance: number = 20
+  private damage: number = 10
 
   constructor() {
     super(
@@ -107,25 +108,23 @@ export class TheoDoOnibus extends Skill {
       1,                     // minTargets
       4                      // maxTargets
     )
-    this.description = "Theo do ônibus assume: cada inimigo tem 20% de chance de receber Lascado."
+    this.description = "Ataca um inimigo causando 10 de dano, se acertar tem 20% de chance de receber Lascado."
   }
 
   Execute(): void {
-    if (!this.user.isAlive()) return
-    if (!this.user.game) return
+    if (!this.canUse()) return
+    const result = this.tryAttack(this.target, this.damage, 0)
 
-
-    const enemies = this.user.game.getEnemies(this.user)
-    for (const enemy of enemies) {
-      const roll = Math.floor(Math.random() * 100) + 1
-      if (roll <= this.lascadoChance) {
-        enemy.applyEffect(new Lascado(1, 1))
-      }
+    if (this.user.verifyChance(this.lascadoChance) && result === attackResult.HIT) {
+      this.target.applyEffect(new Lascado(1, 1))
     }
   }
 }
 
 export class VaiTerSessao extends Skill {
+  private sessionCheckComplete: boolean = false
+  private canApplySession: boolean = false
+
   constructor() {
     super(
       "Vai ter sessão…",    // name
@@ -140,7 +139,7 @@ export class VaiTerSessao extends Skill {
       4                      // maxTargets
     )
     this.description =
-      "Aplica Esperança (Defense Power +5 e Speed +2, 2 turnos) em todos os aliados. " +
+      "Aplica Esperança (Defense Power +8 e Speed +2, 2 turnos) nos aliados escolhidos. " +
       "Quando acaba, eles ficam com Decepção (Defense e Attack Power -3, 2 turnos). " +
       "Só pode ser usada de novo quando nenhum aliado tiver Esperança ou Decepção."
   }
@@ -149,23 +148,27 @@ export class VaiTerSessao extends Skill {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
 
-    const allies = this.user.game.getAllies(this.user)
-
-    for (const ally of allies) {
-      if (ally.getEffect("Esperança") || ally.getEffect("Decepção")) {
-        return
-      }
+    if (!this.sessionCheckComplete) {
+      this.sessionCheckComplete = true
+      const allies = this.user.game.getAllies(this.user)
+      this.canApplySession = !allies.some(
+        (ally) => ally.getEffect("Esperança") || ally.getEffect("Decepção")
+      )
     }
 
-    console.log(`${this.user.name}: vai ter sessão!`)
-    for (const ally of allies) {
-      ally.applyEffect(new Esperanca(5, 2))
+    if (this.canApplySession && this.target.getTeam() === this.user.getTeam()) {
+      this.target.applyEffect(new Esperanca(8, 2))
     }
+  }
+
+  override afterUse(): void {
+    this.sessionCheckComplete = false
+    this.canApplySession = false
   }
 }
 
 export class OTheoTrivago extends Skill {
-  private healAmount: number = 15
+  private healAmount: number = 5
 
   constructor() {
     super(
@@ -181,8 +184,8 @@ export class OTheoTrivago extends Skill {
       2                      // maxTargets
     )
     this.description =
-      "Reserva um hotel da trivago: cura 15 de vida de dois aliados escolhidos " +
-      "e aplica AttackPwrUp (potência 3, contagem 2) neles."
+      "Reserva um hotel da trivago: cura 15 de vida de até dois aliados escolhidos " +
+      "e aplica AttackPwrUp (potência 5, contagem 2) neles."
   }
 
   Execute(): void {
@@ -190,7 +193,7 @@ export class OTheoTrivago extends Skill {
     if (this.target.getTeam() !== this.user.getTeam()) return
 
     this.target.heal(this.healAmount)
-    this.target.applyEffect(new AttackPwrUp(3, 2))
+    this.target.applyEffect(new AttackPwrUp(5, 2))
   }
 }
 
@@ -211,7 +214,7 @@ export class CodexDeLux extends Skill {
       2                      // maxTargets
     )
     this.description =
-      "Causa 18 de dano verdadeiro nos dois primeiros inimigos. " +
+      "Causa 18 de dano verdadeiro nos inimigos escolhidos. " +
       "Ignora o Defense Power, com metade da eficiência no aumento de dano pelo Attack Power."
   }
 
@@ -219,10 +222,7 @@ export class CodexDeLux extends Skill {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
 
-    const enemies = this.user.game.getEnemies(this.user)
-    for (let i = 0; i < 2 && i < enemies.length; i++) {
-      this.trueAttack(enemies[i], this.damage)
-    }
+    this.trueAttack(this.target, this.damage)
   }
 
   private trueAttack(target: character, baseDamage: number): number {

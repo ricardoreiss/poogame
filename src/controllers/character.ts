@@ -1,4 +1,4 @@
-import type { action } from "./types";
+import type { ActionTargeting, action } from "./types";
 import { Passive, Effect } from "./passives"
 import type { game } from "./game";
 
@@ -11,6 +11,7 @@ export class character {
 
   private hpCurrent: number;
   private hpMax: number;
+  private turnCount = 0;
 
   private baseAttackPwr: number;
   private baseDefensePwr: number;
@@ -199,10 +200,15 @@ export class character {
 
   public startTurn(): void {
     if (!this.isAlive()) return;
+    this.turnCount++
     for (const passive of [...this.passives]) {
       if (!this.passives.includes(passive)) continue;
       passive.onTurnStart();
     }
+  }
+
+  public getTurn(): number {
+    return this.turnCount
   }
 
   public startRound(): void {
@@ -214,18 +220,17 @@ export class character {
   }
 
   public applyEffect(newEffect: Effect): void {
-    let currentPotency = newEffect.potency
-    let currentCount = newEffect.count
+    let currentPotency = newEffect.getPotency()
+    let currentCount = newEffect.getCount()
 
     for (const passive of [...this.passives]) {
       const result = passive.onReceiveEffect(newEffect, currentPotency, currentCount);
       currentPotency = result.potency
       currentCount = result.count
     }
-    newEffect.potency = currentPotency
-    newEffect.count = currentCount
-  
-    if (newEffect.potency <= 0 || newEffect.count <= 0) {
+    newEffect.setPotencyAndCount(currentPotency, currentCount)
+
+    if (currentPotency <= 0 || currentCount <= 0) {
       return
     }
     const existing = this.passives.find(
@@ -241,12 +246,15 @@ export class character {
   }
 
   public removeEffect(name: string): void {
-    for (let i = this.passives.length - 1; i >= 0; i--) {
-      const passive = this.passives[i];
-      if (passive instanceof Effect && passive.name === name) {
-        passive.onRemove();
-        this.passives.splice(i, 1);
-      }
+    const index = this.passives.findIndex((p): p is Effect => p instanceof Effect && p.name === name)
+    if (index === -1) return
+
+    const [removedEffect] = this.passives.splice(index, 1) as [Effect]
+    removedEffect.onRemove()
+
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue;
+      passive.onRemoveEffect(removedEffect);
     }
   }
 
@@ -268,8 +276,35 @@ export class character {
     return undefined;
   }
 
-  public listEffects(): Effect [] {
-    return this.passives.filter(p => p instanceof Effect)
+  public notifyEffectModified(effect: Effect): void {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue
+      passive.onEffectModified(effect)
+    }
+  }
+
+  public getActiveEffects(): {
+    name: string;
+    description: string;
+    potency?: number;
+    duration?: number;
+  }[] {
+    return this.passives
+      .filter((passive): passive is Effect => passive instanceof Effect)
+      .map((effect) => ({
+        name: effect.name,
+        description: effect.description,
+        potency: effect.getPotency(),
+        duration: effect.getCount(),
+      }))
+  }
+
+  public tryDodge(): boolean {
+    return false;
+  }
+
+  public listEffects(): Effect[] {
+    return this.passives.filter((passive): passive is Effect => passive instanceof Effect);
   }
 
   public resistsMove(): boolean {
@@ -278,10 +313,6 @@ export class character {
         return true;
       }
     }
-    return false;
-  }
-
-  public tryDodge(): boolean {
     return false;
   }
 
@@ -319,13 +350,13 @@ export class character {
     for (const passive of this.passives) {
       finalValue = passive.beforeHeal(finalValue);
     }
-  
+
     if (finalValue <= 0) return;
-  
+
     const hpBefore = this.hpCurrent;
     this.hpCurrent = Math.min(this.hpMax, this.hpCurrent + finalValue);
     const curaReal = this.hpCurrent - hpBefore;
-  
+
     for (const passive of this.passives) {
       passive.afterHeal(curaReal);
     }
@@ -339,13 +370,13 @@ export class character {
       if (!this.passives.includes(passive)) continue;
       finalDamage = passive.onTakeDamage(finalDamage, attacker);
     }
-  
+
     finalDamage = Math.max(0, finalDamage);
     this.hpCurrent = Math.max(0, this.hpCurrent - finalDamage);
     console.log(
       `${this.name} recebeu ${finalDamage} de dano! (HP: ${this.hpCurrent}/${this.hpMax})`
     );
-  
+
     if (this.isAlive()) {
       for (const passive of [...this.passives]) {
         if (!this.passives.includes(passive)) continue;
@@ -354,11 +385,10 @@ export class character {
     }
   }
   public addMaxHp(amount: number): void {
-      if (amount <= 0) return
+    if (amount <= 0) return
 
-      this.hpMax += amount
-      this.hpCurrent = Math.min(this.hpCurrent, this.hpMax)
-      return
+    this.hpMax += amount
+    this.hpCurrent = Math.min(this.hpCurrent, this.hpMax)
   }
   // --------------------------------------
   // 4. AÇÕES (1, 2, 3)
@@ -379,15 +409,21 @@ export class character {
       action.user = this;
       let used = false;
 
-      for (const idx of targetIndices) {
-        const target = team[idx];
+      if (action.targeting.scope === "none") {
+        action.target = this;
+        action.Execute();
+        used = true;
+      } else {
+        for (const idx of targetIndices) {
+          const target = team[idx];
 
-        if (target) {
-          action.target = target;
-          action.Execute();
-          used = true;
-        } else {
-          console.log(`Nenhum alvo encontrado na posição ${idx}.`);
+          if (target) {
+            action.target = target;
+            action.Execute();
+            used = true;
+          } else {
+            console.log(`Nenhum alvo encontrado na posição ${idx}.`);
+          }
         }
       }
 
@@ -420,6 +456,49 @@ export class character {
       }
     }
     return count;
+  }
+
+  public getActionNames(): string[] {
+    return this.actions.map((action) => action.name);
+  }
+
+  public getActionDetails(): {
+    id: string;
+    description: string;
+    targeting: ActionTargeting;
+  }[] {
+    return this.actions.map((action) => ({
+      id: action.name,
+      description: action.description,
+      targeting: {
+        ...action.targeting,
+        usePositions: [...action.targeting.usePositions],
+        targetPositions: [...action.targeting.targetPositions],
+      },
+    }));
+  }
+
+  public getPassiveDetails(): { name: string; description: string }[] {
+    return this.passives.map(({ name, description }) => ({ name, description }));
+  }
+
+  public notifyAllyTurnSkipped(ally: character): void {
+    for (const passive of [...this.passives]) {
+      if (!this.passives.includes(passive)) continue
+      passive.onAllyTurnSkipped(ally)
+    }
+  }
+
+  public useActionByName(name: string, targets: character[]): boolean {
+    const actionIndex = this.actions.findIndex((action) => action.name === name);
+    if (actionIndex === -1) return false;
+
+    this.executeByIndex(
+      targets.map((_, index) => index),
+      targets,
+      actionIndex
+    );
+    return true;
   }
 
   public action1(targetIndices: number[], team: character[]): void {

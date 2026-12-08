@@ -60,8 +60,8 @@ export class MenteLisa extends Effect {
 export class Hackeado extends Effect {
   constructor(potency: number, count: number) {
     super("Hackeado", potency, count)
-    this.description = "Diminui sua capacidade de cura em um por potência" + 
-    "A cada turno perde 1 de contagem" + 
+    this.description = "Diminui sua capacidade de cura em um por potência" +
+    "A cada turno perde 1 de contagem" +
     "Se aplicado novamente, pega as maiores potências e contagens ou adiciona um"
   }
 
@@ -78,6 +78,8 @@ export class Hackeado extends Effect {
 
   override stack(newEffect: Effect): void {
     if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addSpeedSum(-difference)
       this.potency = newEffect.getPotency()
     }
     else {
@@ -89,6 +91,10 @@ export class Hackeado extends Effect {
     } else {
       this.count = this.count + 1
     }
+  }
+
+  public isFinished(): boolean {
+    return this.count <= 0 || this.potency <= 0 || !this.user?.getEffect(this.name)
   }
 }
 
@@ -238,7 +244,7 @@ export class Lascado extends Effect {
       "Ao receber de novo, fica sempre com o maior valor."
   }
 
-  override onTurnStart(): void {    
+  override onTurnStart(): void {
     if (this.blocking) {
       this.modCount(-1)
     }
@@ -281,6 +287,43 @@ export class AttackPwrUp extends Effect {
     if (newEffect.getPotency() > this.potency) {
       const difference = newEffect.getPotency() - this.potency
       this.user.addAttackSum(difference)
+      this.potency = newEffect.getPotency()
+    }
+
+    if (newEffect.getCount() > this.count) {
+      this.count = newEffect.getCount()
+    } else {
+      this.count = this.count + 1
+    }
+  }
+}
+
+export class AttackPwrDown extends Effect {
+  constructor(potency: number, count: number) {
+    super("AttackPwrDown", potency, count)
+    this.description =
+      "Diminui seu Attack Power em um valor igual à potência do efeito. " +
+      "Perde 1 de contagem todo início de turno. " +
+      "Ao receber de novo, fica a maior potência; a contagem fica a maior, " +
+      "ou soma 1 se a nova for menor."
+  }
+
+  override onApply(): void {
+    this.user.addAttackSum(-this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addAttackSum(this.potency)
+  }
+
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override stack(newEffect: Effect): void {
+    if (newEffect.getPotency() > this.potency) {
+      const difference = newEffect.getPotency() - this.potency
+      this.user.addAttackSum(-difference)
       this.potency = newEffect.getPotency()
     }
 
@@ -425,7 +468,7 @@ export class Iconico extends Effect {
   constructor(potency: number, count: number) {
     super("Icônico", potency, count)
     this.description = "Consegue reduzir dano igual ao triplo da potência pelo custo de uma contagem do efeito" +
-    " Perde um de contagem por início de turno" + 
+    " Perde um de contagem por início de turno" +
     " Cada nova aplicação adiciona 1 de potência e de contagem"
   }
 
@@ -439,55 +482,98 @@ export class Iconico extends Effect {
     this.modCount(-1)
   }
 
-  override stack(newEffect: Effect) {
+  override stack(_newEffect: Effect) {
     this.modPotency(1)
     this.modCount(1)
   }
 }
 
-export class Banido extends Effect {
-  private blocking: boolean = true
+export class Fury extends Effect {
+  public static readonly MAX_POTENCY = 15
 
   constructor(potency: number, count: number) {
-    super("Banido", potency, count)
+    super("Fury", Math.min(potency, Fury.MAX_POTENCY), count)
     this.description =
-      "O personagem foi banido do jogo, jajá ele volta. " 
+      "Aumenta seu Attack Power em potencia (máximo 15), perde 1 de quantia no início do turno."
   }
 
-  override onApply(): void { //Clear nos efeitos
-    for (const effect of this.user.listEffects()) {
-      if (effect === this){}  
-      else {
-        this.user.removeEffect(effect.name)
-      }  
+  override onApply(): void {
+    this.user.addAttackSum(this.potency)
+  }
+
+  override onRemove(): void {
+    this.user.addAttackSum(-this.potency)
+  }
+
+  override modPotency(amount: number): void {
+    const previousPotency = this.potency
+    const newPotency = Math.max(
+      0,
+      Math.min(Fury.MAX_POTENCY, this.potency + amount),
+    )
+    const modAmount = newPotency - previousPotency
+
+    if (modAmount === 0) return
+
+    if (newPotency === 0) {
+      this.user.addAttackSum(-previousPotency)
+    }
+
+    super.modPotency(modAmount)
+
+    if (newPotency > 0) {
+      this.user.addAttackSum(modAmount)
     }
   }
-  
-  override onReceiveEffect(   //imunidade a efeitos
-    effect: Effect,
-    potency: number,
-    count: number
-  ): { potency: number; count: number } {
-    return { potency: 0, count: 0 }
-  }  
-  
-  override tryDodge(): boolean {   //chance 100% de esquivar, talvez seja inútil com o override ontakedamage
-    return true
-  }
 
-  override onTakeDamage(damage: number): number {  //todo dano igual a 0
-    return 0
-  }
-
-  override beforeHeal(amount: number): number {  //toda cura igual a 0
-    return 0
-  }
-  
-  override onTurnStart(): void {    
+  override onTurnStart(): void {
     this.modCount(-1)
   }
 
-  override blocksAction(): boolean {          
+  override stack(newEffect: Effect): void {
+    this.modPotency(newEffect.getPotency())
+    this.modCount(newEffect.getCount())
+  }
+}
+
+export class Banido extends Effect {
+  private readonly blocking = true
+
+  constructor(potency: number, count: number) {
+    super("Banido", potency, count)
+    this.description = "O personagem foi banido do jogo, jajá ele volta."
+  }
+
+  override onApply(): void {
+    for (const effect of this.user.listEffects()) {
+      if (effect !== this) this.user.removeEffect(effect.name)
+    }
+  }
+
+  override onReceiveEffect(
+    _effect: Effect,
+    _potency: number,
+    _count: number
+  ): { potency: number; count: number } {
+    return { potency: 0, count: 0 }
+  }
+
+  override tryDodge(_attacker: character): boolean {
+    return true
+  }
+
+  override onTakeDamage(_damage: number): number {
+    return 0
+  }
+
+  override beforeHeal(_amount: number): number {
+    return 0
+  }
+  override onTurnStart(): void {
+    this.modCount(-1)
+  }
+
+  override blocksAction(): boolean {
     return this.blocking
   }
 

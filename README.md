@@ -148,11 +148,13 @@ export function Leaderboard() {
 
 ## 🚀 Como Executar o Projeto
 
+Requer Node.js LTS instalado.
+
 ### 1. Instalar Dependências
 Na raiz do projeto (`poogame/`):
 ```bash
 npm install
-cd client && npm install && cd ..
+npm install --prefix client
 ```
 
 ### 2. Rodar em Ambiente de Desenvolvimento
@@ -182,3 +184,57 @@ npm run build
 # Inicia o servidor em produção
 npm start
 ```
+
+## 🎮 API do jogo
+
+As rotas do jogo usam o prefixo `/api`. As partidas ficam em memória e cada uma recebe um `gameId` exclusivo; as ações e operações de turno usam esse ID para manter as sessões isoladas.
+
+### `GET /api/personagens`
+
+Retorna o elenco de Théo, Gabriel, Lukinhas, Evelyn, Vinicius, Ricardo e Felipe, com atributos, frames, habilidades, passivas e regras de alvo.
+
+### `POST /api/jogo`
+
+Cria uma nova partida independente. Cada equipe deve conter de um a quatro IDs únicos do catálogo; as equipes podem escolher o mesmo personagem.
+
+```json
+{
+  "player1": [1, 2, 3],
+  "player2": [3, 1]
+}
+```
+
+A resposta inclui `gameId`, as habilidades de cada personagem, a ordem de turnos, o personagem atual e o estado de todos os personagens. Use `gameId` nas rotas da partida; os IDs dos personagens retornados no estado são IDs de instâncias e devem ser usados como alvos.
+
+### `POST /api/jogo/:gameId/turno/pular`
+
+Pula o turno atual e avança para o próximo personagem vivo. Ao terminar a sequência, inicia a rodada seguinte e retorna o novo estado.
+
+### `POST /api/jogo/:gameId/acao/:id`
+
+`:id` é o nome exato da habilidade retornado pelo catálogo, como `Théo do Ônibus`. Somente o personagem do turno atual pode agir; os alvos válidos dependem da habilidade e podem ser aliados, inimigos ou nenhum.
+
+```json
+{
+  "playerId": 1,
+  "personagemId": 101,
+  "alvos": [201]
+}
+```
+
+Para habilidades sem alvo, envie `"alvos": []`. A API valida a quantidade e as posições permitidas para cada habilidade.
+
+### `POST /api/jogo/:gameId/encerrar`
+
+Encerra somente a partida indicada por `gameId`. IDs inexistentes ou encerrados retornam `404`.
+
+## Publicar gratuitamente
+
+O GitHub Pages publica apenas arquivos estáticos e não executa o servidor Express. Para manter frontend e backend no mesmo servidor, este repositório inclui um Blueprint do Render em `render.yaml`. O Render usa o GitHub como fonte do código e publica o site e a API no mesmo domínio, sem precisar configurar CORS.
+
+1. Faça um fork deste repositório para sua conta do GitHub e envie para ele as alterações que deseja publicar.
+2. No Render, crie uma conta e escolha **New → Blueprint**.
+3. Conecte o fork e confirme a criação do serviço `poogame` no plano **Free**.
+4. Quando o deploy terminar, abra o endereço `onrender.com` fornecido pelo Render.
+
+O plano gratuito suspende o serviço após 15 minutos sem tráfego; a próxima visita pode levar cerca de um minuto para carregar. Como a partida fica em memória, ela é perdida quando o serviço suspende, reinicia ou recebe um novo deploy. Consulte os [limites atuais do plano gratuito do Render](https://render.com/docs/free#free-web-services).
