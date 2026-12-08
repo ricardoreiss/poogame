@@ -444,3 +444,29 @@ export class Iconico extends Effect {
     this.modCount(1)
   }
 }
+
+export class Banido extends Effect {
+  private blocking: boolean = false
+
+  constructor(potency: number, count: number) {
+    super("Banido", potency, count)
+    this.description =
+      "O personagem foi banido do jogo, jajá ele volta. " 
+  }
+
+  override onTurnStart(): void {    
+    if (this.blocking) {
+      this.modCount(-1)
+    }
+    this.blocking = true
+  }
+
+  override blocksAction(): boolean {
+    return this.blocking
+  }
+
+  override stack(newEffect: Effect): void {
+    this.potency = Math.max(this.potency, newEffect.getPotency())
+    this.count = Math.max(this.count, newEffect.getCount())
+  }
+}
