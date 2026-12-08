@@ -60,21 +60,18 @@ export class PoeNoNode extends Passive {
 }
 
 export class DeixaEuTeCurar extends Passive {
-  private chance: number = 75
   private healAmount: number = 15
 
   constructor() {
     super("Deixa eu te curar")
-    this.description = "Se algum aliado não agir, recebe 15 de cura (75% de chance)."
+    this.description = "Se algum aliado não agir, recebe 15 de cura."
   }
   override onAllyTurnSkipped(ally: character): void {
     if (!this.user || !this.user.isAlive()) return
     if (!ally.isAlive()) return
 
-    if (this.user.verifyChance(this.chance)) {
-      console.log(`${this.user.name} ativou "Deixa eu te curar" em ${ally.name}!`)
-      ally.heal(this.healAmount)
-    }
+    console.log(`${this.user.name} ativou "Deixa eu te curar" em ${ally.name}!`)
+    ally.heal(this.healAmount)
   }
 
 }

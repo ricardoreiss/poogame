@@ -127,13 +127,7 @@ test('Arthur is registered with matching sprite and heals a skipped ally', () =>
   }
 
   ally.receiveDamage(20)
-  const previousRandom = Math.random
-  Math.random = () => 0
-  try {
-    session.engine.nextTurn()
-  } finally {
-    Math.random = previousRandom
-  }
+  session.engine.nextTurn()
 
   assert.equal(ally.getHpCurrent(), ally.getHpMax() - 5)
 })
