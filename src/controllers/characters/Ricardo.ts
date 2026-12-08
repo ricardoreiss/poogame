@@ -143,7 +143,7 @@ export class Cambiar extends Skill {
 
 export class TicksTicksTicks extends Skill {
   private baseDamage: number = 10
-  private AddDamage: number = 20
+  private MaxHpPercent: number = 15
 
   constructor() {
     super(
@@ -172,7 +172,10 @@ export class TicksTicksTicks extends Skill {
     if (!this.canUse(enemies)) return
 
     const position = this.user.getPosition()
-    const damage = this.baseDamage + this.AddDamage
+
+    const MaxHpDamage = Math.floor(this.user.getHpMax() * this.MaxHpPercent / 100)
+    
+    const damage = this.baseDamage + MaxHpDamage
 
     switch (position) {
       case 1:
