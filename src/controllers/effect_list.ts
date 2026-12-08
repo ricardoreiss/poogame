@@ -92,6 +92,10 @@ export class Hackeado extends Effect {
       this.count = this.count + 1
     }
   }
+
+  public isFinished(): boolean {
+    return this.count <= 0 || this.potency <= 0 || !this.user?.getEffect(this.name)
+  }
 }
 
 export class DefensePwrUp extends Effect {
