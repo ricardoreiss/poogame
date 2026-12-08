@@ -81,7 +81,7 @@ export class TropecouMano extends Skill {
       1,                    //minTargets
       1,                    //maxTargets
     )
-    this.description = "Vinicius causa 10 de dano e aplica Ragebait (potencia 10, quantia 2) no primeiro oponente"
+    this.description = "Vinicius causa 12 de dano e aplica Ragebait (potencia 10, quantia 2) no primeiro oponente"
   }
 
   Execute(): void {
@@ -143,7 +143,7 @@ export class ConfiaNoPai extends Skill {
       2,                    //minTargets
       2,                    //maxTargets
     )
-    this.description = "Vinícius dá 5 de dano em 2 personagens, com 40% de chance de aplicar Bind."
+    this.description = "Vinícius dá 7 de dano em 2 personagens, com 40% de chance de aplicar Bind."
   }
 
   Execute(): void {
