@@ -151,7 +151,7 @@ export class TicksTicksTicks extends Skill {
       0,                    // coins
       50,                   // chance
       1,                    // activate
-      [1, 2, 3, 4],         // usePositions
+      [1, 2, 3],            // usePositions
       [1, 2, 3, 4],         // targetPositions
       TargetType.POSITIONS, // targetType
       "enemy",              // targetScope
@@ -204,7 +204,7 @@ export class ImprimindoCamiseta extends Skill {
       0,                    // coins
       50,                   // chance
       1,                    // activate
-      [1, 2, 3, 4],         // usePositions
+      [1, 2, 3],         // usePositions
       [1, 2, 3, 4],         // targetPositions
       TargetType.POSITIONS, // targetType
       "none",               // targetScope
