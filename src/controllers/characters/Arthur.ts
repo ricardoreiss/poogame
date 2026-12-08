@@ -49,7 +49,8 @@ export class VaiSerBanido extends Skill {
   Execute(): void {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
-    if(!this.canUse()) return
+    const enemies = this.user.game.getEnemies(this.user)
+    if (!this.canUse(enemies)) return
 
     this.target.applyEffect(new Banido(1, 3))
      
