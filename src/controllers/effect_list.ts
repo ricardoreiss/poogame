@@ -446,7 +446,7 @@ export class Iconico extends Effect {
 }
 
 export class Banido extends Effect {
-  private blocking: boolean = false
+  private blocking: boolean = true
 
   constructor(potency: number, count: number) {
     super("Banido", potency, count)
@@ -454,23 +454,36 @@ export class Banido extends Effect {
       "O personagem foi banido do jogo, jajá ele volta. " 
   }
 
-  override onApply(): void {
+  override onApply(): void { //Clear nos efeitos
     for (const effect of this.user.listEffects()) {
-      if (effect === this)  
+      if (effect === this){}  
       else {
         this.user.removeEffect(effect.name)
       }  
     }
   }
-
-  override onTurnStart(): void {    
-    if (this.blocking) {
-      this.modCount(-1)
-    }
-    this.blocking = true
+  
+  override onReceiveEffect(   //imunidade a efeitos
+    effect: Effect,
+    potency: number,
+    count: number
+  ): { potency: number; count: number } {
+    return { potency: 0, count: 0 }
+  }  
+  
+  override tryDodge(): boolean {   //chance 100% de esquivar, talvez seja inútil com o override ontakedamage
+    return true
   }
 
-  override blocksAction(): boolean {
+  override onTakeDamage(damage: number): number {  //todo dano igual a 0
+    return 0
+  }
+  
+  override onTurnStart(): void {    
+    this.modCount(-1)
+  }
+
+  override blocksAction(): boolean {          
     return this.blocking
   }
 
