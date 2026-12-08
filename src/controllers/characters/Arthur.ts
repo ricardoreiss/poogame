@@ -31,9 +31,7 @@ export class DeixaEuTeCurar extends Passive {
 
 // Skills:
 export class VaiSerBanido extends Skill {
-  private baseDamage: number = 5 
-  private hpPercent: number = 20 
-
+  
   constructor() {
     super(
       "Vai ser banido", // name
@@ -42,14 +40,19 @@ export class VaiSerBanido extends Skill {
       1,                // activate
       [1],              // usePositions (só no primeiro tile)
       [1, 2, 3, 4],     // targetPositions
-      TargetType.POSITIONS  // targetType (primeiro inimigo)
+      TargetType.POSITIONS  // targetType 
     )
     this.description =
       "Seleciona qualquer inimigo e coloca o efeito banido nele" 
   }
 
   Execute(): void {
-    
+    if (!this.user.isAlive()) return
+    if (!this.user.game) return
+    if(!this.canUse()) return
+
+    this.target.applyEffect(new Banido(1, 3))
+     
   }
 }
 
