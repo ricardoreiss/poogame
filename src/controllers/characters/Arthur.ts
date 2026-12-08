@@ -85,7 +85,7 @@ export class VaiSerBanido extends Skill {
       0,                // coins
       50,               // chance
       1,                // activate
-      [1],              // usePositions (só no primeiro tile)
+      [1, 2, 3, 4],              // usePositions 
       [1, 2, 3, 4],     // targetPositions
       TargetType.POSITIONS, // targetType
       "enemy",              // targetScope
