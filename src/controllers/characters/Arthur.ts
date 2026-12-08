@@ -1,1 +1,113 @@
-asd
+import { character } from '../character'
+import { Passive } from '../passives'
+import { Banido, DefensePwrDown, Haste } from '../effect_list'
+import { TargetType, attackResult } from '../types'
+import { Skill } from '../skill'
+
+// Passives:
+export class PoeNoNode extends Passive {
+  private chance: number = 25
+
+  constructor() {
+    super("Põe no Node")
+    this.description =
+      "Arthur pode escolher qualquer habilidade sua, (ou de um aliado), " +
+      "para ser usado automaticamente ao chegar em 10% de vida."
+  }
+
+  
+}
+
+export class DeixaEuTeCurar extends Passive {
+  private chance: number = 75
+
+  constructor() {
+    super("Deixa eu te curar")
+    this.description = "Se algum aliado não agir, ele recebe N de cura. "
+  }
+
+  
+}
+
+// Skills:
+export class VaiSerBanido extends Skill {
+  private baseDamage: number = 5 
+  private hpPercent: number = 20 
+
+  constructor() {
+    super(
+      "Vai ser banido", // name
+      0,                // coins
+      50,               // chance
+      1,                // activate
+      [1],              // usePositions (só no primeiro tile)
+      [1, 2, 3, 4],     // targetPositions
+      TargetType.FIRST  // targetType (primeiro inimigo)
+    )
+    this.description =
+      "Seleciona qualquer inimigo e coloca o efeito banido nele" 
+  }
+
+  Execute(): void {
+    
+  }
+}
+
+export class PediParaA_IA extends Skill {
+  constructor() {
+    super(
+      "Pedi para a IA fazer essa habilidade",   // name
+      0,                    // coins
+      50,                   // chance
+      1,                    // activate
+      [1, 2, 3, 4],         // usePositions
+      [1, 2, 3, 4],         // targetPositions
+      TargetType.POSITIONS  // targetType
+    )
+    this.description =
+      "Seleciona um aliado, esse aliado no próximo turno irá receber as três cartas. " 
+  }
+
+  Execute(): void {
+    
+  }
+}
+
+export class CigarettesAfterSex extends Skill {
+  private ragePotency: number = 15
+
+  constructor() {
+    super(
+      "Cigarettes After Sex",    // name
+      0,                    // coins
+      50,                   // chance
+      1,                    // activate
+      [1, 2, 3, 4],         // usePositions
+      [1, 2, 3, 4],         // targetPositions
+      TargetType.POSITIONS  // targetType
+    )
+    this.description =
+      " O primeiro personagem do inimigo vai ficar incrédulo com o gosto musical de Arthur," +
+      "e sofre N de dano, aplicada DefensePWR Down. "
+  }
+
+  Execute(): void {
+    
+  }
+}
+
+export class Arthur extends character {
+  constructor(id: number) {
+    super(
+      "Lukinhas", // name
+      id,         // id
+      0,          // position
+      100,        // hpMax
+      10,          // attackPwr
+      10,         // defensePwr
+      5,          // speed
+      [new VaiSerBanido(), new PediParaA_IA(), new CigarettesAfterSex()],                // skills 
+      [new PoeNoNode(), new DeixaEuTeCurar()]  // passives
+    )
+  }
+}
