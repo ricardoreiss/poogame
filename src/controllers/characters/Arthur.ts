@@ -61,7 +61,7 @@ export class PoeNoNode extends Passive {
 }
 
 export class DeixaEuTeCurar extends Passive {
-  private chance: number = 75
+  private healAmout: number = 15
 
   constructor() {
     super("Deixa eu te curar")
