@@ -74,7 +74,7 @@ export class PediParaA_IA extends Skill {
 }
 
 export class CigarettesAfterSex extends Skill {
-  private ragePotency: number = 15
+  private Damage: number = 15
 
   constructor() {
     super(
@@ -92,7 +92,15 @@ export class CigarettesAfterSex extends Skill {
   }
 
   Execute(): void {
+    if (!this.user.game) return
+    const enemies = this.user.game.getEnemies(this.user)
+    if (!this.canUse(enemies)) return
     
+    const result = this.tryAttack(this.target, this.Damage)
+
+    if (result === attackResult.HIT) {
+      this.target.applyEffect(new DefensePwrDown(15, 3))
+    }
   }
 }
 
