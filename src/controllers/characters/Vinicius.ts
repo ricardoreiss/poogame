@@ -66,7 +66,7 @@ export class Ce_e_burro extends Passive {
 
 // skills:
 export class TropecouMano extends Skill {
-  private amount: number = 10
+  private amount: number = 12
 
   constructor() {
     super(
@@ -121,14 +121,14 @@ export class NamoralCara extends Skill {
           ally.applyEffect(new Iconico(2, 1))
         }
         if (ally.position === this.user.position - 1 && ally.isAlive()) {
-          ally.applyEffect(new Iconico(2, 1))
+          ally.applyEffect(new Iconico(2, 2))
         }
       }
   }
 }
 
 export class ConfiaNoPai extends Skill {
-  private amount: number = 5
+  private amount: number = 7
 
   constructor() {
     super(
