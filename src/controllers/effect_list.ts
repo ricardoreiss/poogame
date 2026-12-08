@@ -478,6 +478,10 @@ export class Banido extends Effect {
   override onTakeDamage(damage: number): number {  //todo dano igual a 0
     return 0
   }
+
+  override beforeHeal(amount: number): number {  //toda cura igual a 0
+    return 0
+  }
   
   override onTurnStart(): void {    
     this.modCount(-1)
