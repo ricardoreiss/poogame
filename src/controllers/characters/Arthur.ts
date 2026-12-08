@@ -25,6 +25,15 @@ export class DeixaEuTeCurar extends Passive {
     super("Deixa eu te curar")
     this.description = "Se algum aliado não agir, ele recebe N de cura. "
   }
+  override onAllyTurnSkipped(ally: character): void {
+    if (!this.user || !this.user.isAlive()) return
+    if (!ally.isAlive()) return
+
+    if (this.user.verifyChance(this.chance)) {
+      console.log(`${this.user.name} ativou "Deixa eu te curar" em ${ally.name}!`)
+      ally.heal(this.healAmount)
+    }
+  }
 
   
 }
