@@ -14,6 +14,48 @@ export class PoeNoNode extends Passive {
       "Arthur pode escolher qualquer habilidade sua, (ou de um aliado), " +
       "para ser usado automaticamente ao chegar em 10% de vida."
   }
+  
+  override afterTakeDamage(_damageTaken: number, _attacker?: character): void {
+    if (this.triggered) return
+    if (!this.user) return
+    if (!this.user.isAlive()) return
+    if (!this.user.game) return
+
+    const hpPercent = (this.user.getHpCurrent() / this.user.getHpMax()) * 100
+    if (hpPercent > 10) return
+
+    const allies = this.user.game.getAllies(this.user).filter((ally) => ally.isAlive())
+
+    const pool = allies.flatMap((ally) =>
+      ally
+        .getActionDetails()
+        .filter((ability) => {
+          const { targeting } = ability
+          if (targeting.scope === "none") return true
+
+          const validTargets = this.user.game!.getValidTargets(ally, targeting)
+          return targeting.minTargets === 0 || validTargets.length > 0
+        })
+        .map((ability) => ({ owner: ally, ability }))
+    )
+
+    if (pool.length === 0) return
+
+    this.triggered = true
+
+    const chosen = pool[Math.floor(Math.random() * pool.length)]
+    const { owner, ability } = chosen
+    const { targeting } = ability
+
+    let targets: character[] = []
+    if (targeting.scope !== "none") {
+      const validTargets = this.user.game.getValidTargets(owner, targeting)
+      const shuffled = [...validTargets].sort(() => Math.random() - 0.5)
+      targets = shuffled.slice(0, targeting.maxTargets)
+    }
+
+    owner.useActionByName(ability.id, targets)
+  }
 
   
 }
