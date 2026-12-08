@@ -92,8 +92,8 @@ export class VicioEmGacha extends Skill {
     this.description = "Evelyn abre um jogo de gacha e dá 4 tiros no banner de ataques" + 
     "Primeiro tiro: Causa 15 de dano no primeiro oponente da fila (100%)" + 
     "Segundo tiro: Causa 20 de dano no segundo oponente da fila (75%)" +
-    "Terceiro tiro: Causa 20 de dano no primeiro oponente da fila (45%)" +
-    "Quarto tiro: Causa 30 de dano no primeiro oponente da fila (20%)"
+    "Terceiro tiro: Causa 20 de dano no terceiro oponente da fila (45%)" +
+    "Quarto tiro: Causa 30 de dano no Quarto oponente da fila (20%)"
   }
 
   Execute(): void {
@@ -104,7 +104,7 @@ export class VicioEmGacha extends Skill {
     for(let i = 0; i < this.coins; i++) {
       const chance = this.chances[i]
       const amount = this.amounts[i]
-      const target = enemies[i === 1 ? 1 : 0]
+      const target = enemies[i]
       if (chance === undefined || amount === undefined || !target) continue
       if (this.user.verifyChance(chance)) this.tryAttack(target, amount)
     }
