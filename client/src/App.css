@@ -6595,10 +6595,11 @@ body,
 }
 
 .roster-portrait.is-tuntuntun-skin .character-frame {
-  transform: translateY(35%) scale(1.5);
-  transform-origin: 50% 19%;
+  object-position: 50% 25%;
+  transform: translateY(35%) scale(1.2);
+  transform-origin: 50% 0;
 }
 
 .roster-portrait.faces-left.is-tuntuntun-skin .character-frame {
-  transform: translateY(35%) scaleX(-1) scale(1.5);
+  transform: translateY(35%) scaleX(-1) scale(1.2);
 }
