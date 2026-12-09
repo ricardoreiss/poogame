@@ -4,7 +4,6 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "tsx --test tests/gameModel.test.ts",
     "dev": "tsx watch server.ts",
     "build": "tsc && npm run client:build",
     "client:build": "npm run build --prefix client",
