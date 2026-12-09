@@ -11,8 +11,8 @@ export class PoeNoNode extends Passive {
   constructor() {
     super("Põe no Node")
     this.description =
-      "Arthur pode escolher qualquer habilidade sua, (ou de um aliado), " +
-      "para ser usado automaticamente ao chegar em 10% de vida."
+      "Uma habilidade válida, escolhida aleatoriamente entre as suas e as dos aliados, " +
+      "é executada automaticamente quando Arthur chega a 10% de vida."
   }
 
   override afterTakeDamage(_damageTaken: number, _attacker?: character): void {
@@ -64,8 +64,9 @@ export class DeixaEuTeCurar extends Passive {
 
   constructor() {
     super("Deixa eu te curar")
-    this.description = "Se algum aliado não agir, recebe 15 de cura."
+    this.description = `Se algum aliado não agir, ele recebe ${this.healAmount} de cura.`
   }
+
   override onAllyTurnSkipped(ally: character): void {
     if (!this.user || !this.user.isAlive()) return
     if (!ally.isAlive()) return
@@ -73,12 +74,10 @@ export class DeixaEuTeCurar extends Passive {
     console.log(`${this.user.name} ativou "Deixa eu te curar" em ${ally.name}!`)
     ally.heal(this.healAmount)
   }
-
 }
 
 // Skills:
 export class VaiSerBanido extends Skill {
-
   constructor() {
     super(
       "Vai ser banido", // name
@@ -163,6 +162,7 @@ export class PediParaA_IA extends Skill {
   override afterUse(): void {
     this.ArthurOqueVoceFez = false
   }
+
 }
 
 export class CigarettesAfterSex extends Skill {
@@ -202,7 +202,7 @@ export class CigarettesAfterSex extends Skill {
 export class Arthur extends character {
   constructor(id: number) {
     super(
-      "Arthur",   // name
+      "Arthur", // name
       id,         // id
       0,          // position
       100,        // hpMax
