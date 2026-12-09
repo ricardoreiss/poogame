@@ -382,6 +382,12 @@
 .character-frame-3 { animation: portrait-frame-3 1s steps(1, end) infinite; }
 .character-frame-4 { animation: portrait-frame-4 1s steps(1, end) infinite; }
 .character-frame-5 { animation: portrait-frame-5 1s steps(1, end) infinite; }
+.character-portrait.has-six-frames .character-frame-1 { animation-name: portrait-frame-6-1; }
+.character-portrait.has-six-frames .character-frame-2 { animation-name: portrait-frame-6-2; }
+.character-portrait.has-six-frames .character-frame-3 { animation-name: portrait-frame-6-3; }
+.character-portrait.has-six-frames .character-frame-4 { animation-name: portrait-frame-6-4; }
+.character-portrait.has-six-frames .character-frame-5 { animation-name: portrait-frame-6-5; }
+.character-portrait.has-six-frames .character-frame-6 { animation-name: portrait-frame-6-6; }
 
 .roster-portrait {
   width: 100%;
@@ -1224,6 +1230,41 @@
 @keyframes portrait-frame-5 {
   0%, 79.99% { opacity: 0; }
   80%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes portrait-frame-6-1 {
+  0%, 16.65% { opacity: 1; }
+  16.66%, 100% { opacity: 0; }
+}
+
+@keyframes portrait-frame-6-2 {
+  0%, 16.65% { opacity: 0; }
+  16.66%, 33.32% { opacity: 1; }
+  33.33%, 100% { opacity: 0; }
+}
+
+@keyframes portrait-frame-6-3 {
+  0%, 33.32% { opacity: 0; }
+  33.33%, 49.99% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes portrait-frame-6-4 {
+  0%, 49.99% { opacity: 0; }
+  50%, 66.65% { opacity: 1; }
+  66.66%, 100% { opacity: 0; }
+}
+
+@keyframes portrait-frame-6-5 {
+  0%, 66.65% { opacity: 0; }
+  66.66%, 83.32% { opacity: 1; }
+  83.33%, 100% { opacity: 0; }
+}
+
+@keyframes portrait-frame-6-6 {
+  0%, 83.32% { opacity: 0; }
+  83.33%, 99.99% { opacity: 1; }
   100% { opacity: 0; }
 }
 
