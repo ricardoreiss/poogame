@@ -101,7 +101,7 @@ export class VaiSerBanido extends Skill {
     const enemies = this.user.game.getEnemies(this.user)
     if (!this.canUse(enemies)) return
 
-    this.target.applyEffect(new Banido(1, 3))
+    this.target.applyEffect(new Banido(1, 2))
 
   }
 }
