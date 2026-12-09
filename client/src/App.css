@@ -6593,3 +6593,12 @@ body,
     gap: 4px;
   }
 }
+
+.roster-portrait.is-tuntuntun-skin .character-frame {
+  transform: scale(1.5);
+  transform-origin: 50% 19%;
+}
+
+.roster-portrait.faces-left.is-tuntuntun-skin .character-frame {
+  transform: scaleX(-1) scale(1.5);
+}

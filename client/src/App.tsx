@@ -145,7 +145,7 @@ function App() {
         -SECRET_SKIN_CODE.length,
       )
       if (typedCharacters === SECRET_SKIN_CODE) {
-        setSecretSkinActive(true)
+        setSecretSkinActive((active) => !active)
         typedCharacters = ''
       }
     }

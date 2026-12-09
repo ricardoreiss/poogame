@@ -23,7 +23,9 @@ export default function CharacterPortrait({
     <span
       className={`character-portrait ${
         character.frameCount === 6 && animated ? 'has-six-frames' : ''
-      } ${animated ? '' : 'is-static'} ${className}`}
+      } ${character.spriteName === 'tuntuntun' ? 'is-tuntuntun-skin' : ''} ${
+        animated ? '' : 'is-static'
+      } ${className}`}
       role="img"
       aria-label={character.name}
     >
