@@ -130,7 +130,11 @@ export class PediParaA_IA extends Skill {
   Execute(): void {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
+    const enemies = this.user.game.getEnemies(this.user)
+    if (!this.canUse(enemies)) return
 
+    this.target.applyEffect(new Hackeado(4, 2))
+    this.target.apllyEffect(new Haste(3,2))
             
   }
 }
