@@ -107,8 +107,6 @@ export class VaiSerBanido extends Skill {
 }
 
 export class PediParaA_IA extends Skill {
-  private ArthurOqueVoceFez: boolean = false
-  private hasLastHackeado: boolean = false
 
   constructor() {
     super(
@@ -133,36 +131,8 @@ export class PediParaA_IA extends Skill {
     if (!this.user.isAlive()) return
     if (!this.user.game) return
 
-    if (!this.ArthurOqueVoceFez) {
-      this.ArthurOqueVoceFez = true
-
-      if (this.hasLastHackeado) {
-        const enemies = this.user.game.getEnemies(this.user)
-        const stillHackeado = enemies.some((enemy) => enemy.getEffect("Hackeado"))
-
-        if (!stillHackeado) {
-          for (const enemy of enemies) {
-            if (enemy.isAlive()) {
-              enemy.applyEffect(new Haste(1, 2))
-            }
-          }
-          this.hasLastHackeado = false
-        }
-      }
-    }
-
-    if (this.target.getTeam() !== this.user.getTeam()) {
-      this.target.applyEffect(new Hackeado(3, 2))
-      if (this.target.getEffect("Hackeado")) {
-        this.hasLastHackeado = true
-      }
-    }
+            
   }
-
-  override afterUse(): void {
-    this.ArthurOqueVoceFez = false
-  }
-
 }
 
 export class CigarettesAfterSex extends Skill {
