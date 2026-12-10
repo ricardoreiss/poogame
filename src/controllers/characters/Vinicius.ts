@@ -66,7 +66,7 @@ export class Ce_e_burro extends Passive {
 
 // skills:
 export class TropecouMano extends Skill {
-  private amount: number = 12
+  private amount: number = 13
 
   constructor() {
     super(
@@ -128,13 +128,13 @@ export class NamoralCara extends Skill {
 }
 
 export class ConfiaNoPai extends Skill {
-  private amount: number = 7
+  private amount: number = 8
 
   constructor() {
     super(
       "Confia no Pai",       // name
       0,                    // coins
-      40,                   // chance
+      60,                   // chance
       1,                    // activate
       [1, 2, 3, 4],         // usePositions
       [1, 2, 3, 4],         // targetPositions
@@ -166,7 +166,7 @@ export class Vinicius extends character {
       0,         // position
       110,       // hpMax
       8,         // attackPwr
-      9,        // defensePwr
+      12,        // defensePwr
       4,         // speed
       [new TropecouMano(), new NamoralCara(), new ConfiaNoPai()],  // skills
       [new a_nao_mano_nao_e_possivel(), new Ce_e_burro()]                         // passives
