@@ -179,9 +179,9 @@ export class Arthur extends character {
       "Arthur", // name
       id,         // id
       0,          // position
-      100,        // hpMax
-      10,          // attackPwr
-      10,         // defensePwr
+      90,        // hpMax
+      14,          // attackPwr
+      6,         // defensePwr
       5,          // speed
       [new VaiSerBanido(), new PediParaA_IA(), new CigarettesAfterSex()], // skills
       [new PoeNoNode(), new DeixaEuTeCurar()]  // passives
