@@ -267,9 +267,9 @@ export class Felipe extends character {
       id,       // id
       0,        // position
       110,      // hpMax
-      10,       // attackPwr
-      10,       // defensePwr
-      5,        // speed
+      8,       // attackPwr
+      8,       // defensePwr
+      4,        // speed
       [new DeixaQueEuBalanceio(), new Indigena(), new ComboDoRenekton()], // skills
       [new MestreRagebaiter(), new MainRenekton()]                     // passives
     )
